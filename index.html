@@ -70,7 +70,7 @@
 
   html,body{height:auto}
   .app{display:block;height:auto}
-  #stage{height:max(590px,calc(100dvh - 222px))}
+  #stage{height:100vh;height:100svh;min-height:340px}
   #stage h1{position:absolute;left:12px;top:12px;pointer-events:none;padding:5px 9px;border-radius:9px;background:rgba(20,16,12,.7)}
   #tuner{position:absolute;right:14px;top:14px;bottom:14px;width:clamp(170px,38%,400px);display:flex;flex-direction:column;justify-content:center;gap:9px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(17,15,12,.86);text-align:center;cursor:default;touch-action:auto;overflow:auto}
   #tuner .note{min-height:0;font-size:60px}#tuner svg.gauge{max-width:300px;margin:0 auto}#tuner .row{margin:0;gap:4px 12px;flex-wrap:wrap}
@@ -111,7 +111,7 @@
   #saxSeg{position:absolute;left:12px;top:50px;background:rgba(17,15,12,.8);cursor:default}#saxSeg button{padding:8px 13px;font-size:14px}
   .lbl{letter-spacing:0;text-transform:none;font-size:13px}
   @media (max-width:820px){
-    .app{min-height:0}#stage{height:max(590px,68dvh)}#stage h1{left:10px;top:10px;font-size:14px;line-height:1.25}
+    .app{min-height:0}#stage h1{left:10px;top:10px;font-size:14px;line-height:1.25}
     .panel{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:repeat(6,minmax(0,1fr))}
   }
   @media (max-width:560px){
@@ -119,9 +119,21 @@
     #saxSeg{left:10px;top:44px}#saxSeg button{padding:8px 9px;font-size:13px}
     #tuner #ind[data-i=anello] .note{font-size:38px}#indSeg button{font-size:13px}#stage #ind #traccia{height:112px}
     #stage h1{left:10px;top:9px;font-size:14px}
-    #stage{height:max(640px,78dvh)}#cons{font-size:14px;min-height:95px}#prof{min-height:52px}#tuner{right:8px;top:8px;bottom:58px;padding:10px;gap:6px}#tuner .note{font-size:50px}#tuner .note small{font-size:22px}
+    #cons{font-size:14px;min-height:95px}#prof{min-height:52px}#tuner{right:8px;top:8px;bottom:58px;padding:10px;gap:6px}#tuner .note{font-size:50px}#tuner .note small{font-size:22px}
     #tuner .cents{font-size:15px;min-height:0}#tuner .row{flex-direction:column;align-items:center;font-size:12.5px}.fing{font-size:13px}#tuner button{padding:9px 6px;font-size:14px}
     #views{left:8px;right:8px;bottom:8px;flex-direction:row}#stage h1 span{display:inline}
+  }
+  #giu{position:absolute;right:14px;bottom:14px;padding:9px 14px;font-size:14px;background:rgba(17,15,12,.86)}#giu .corto{display:none}#giu svg{width:12px;height:8px;margin-left:7px;vertical-align:1px;transition:transform .25s}#giu.su svg{transform:rotate(180deg)}
+  #tuner{bottom:auto;max-height:calc(100% - 76px);justify-content:flex-start;background:rgba(17,15,12,.8)}
+  @media (max-width:560px){
+    #giu{right:8px;bottom:8px;padding:8px 13px;font-size:13px}#giu .corto{display:inline}#giu .lungo{display:none}
+    #views{right:118px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+    #tuner{bottom:auto;width:44vw;max-height:calc(100% - 62px);gap:5px;padding:8px 9px 10px}#tuner .note{font-size:46px}#stage #ind #traccia{height:92px;margin-top:6px!important}#coach{gap:3px;padding-top:7px}#cons{min-height:76px}
+  }
+  @media (max-height:520px) and (min-width:561px){
+    #tuner{display:block;columns:2;column-gap:18px;width:52%;top:8px;right:8px;padding:10px 14px;max-height:calc(100% - 62px)}#tuner>*{break-inside:avoid;margin-bottom:7px}#tuner .primary{width:100%}
+    #stage #ind #traccia{height:92px;margin-top:4px!important}#tuner .note{font-size:46px}#coach{border:0;padding:0}
+    #giu{right:8px;bottom:8px}#views{flex-direction:row;left:8px;bottom:8px;right:270px}
   }
 </style>
 </head>
@@ -164,6 +176,7 @@
       <div class="status" id="status" role="status">Premi «Avvia microfono» per iniziare.</div>
     </section>
     <div id="views"></div>
+    <button id="giu" type="button"><span class="lungo" id="giuL">Note, bordone e impostazioni</span><span class="corto" id="giuC">Altro</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="panel">
     <div class="grp wide">
@@ -1025,7 +1038,7 @@ const sole2=sun.clone();sole2.shadow=sun.shadow.clone();sole2.shadow.camera=sun.
 const soli={alto:sun,tenore:sole2};let sol=sun,passoOmbra=3,nOmbra=0,ombraVecchia=false;sun.shadow.autoUpdate=sole2.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
 const attiva=t=>{setSax(t);sol=soli[t];sun.visible=t==='alto';sole2.visible=!sun.visible};
 const GRANDE=1.25;                                   // un tenore e' circa un quarto piu' grande di un contralto
-const dietro=(v,nome,t)=>{const H=v[5],s=t==='tenore'?GRANDE:1,need=nome==='Intero'?Math.max(H,17.5/s/free):Math.max(H,H*.62/free);return need/2/Math.tan(cam.fov*Math.PI/360)};
+const dietro=(v,nome,t)=>{const H=v[5],need=nome==='Intero'?H:Math.max(H,H*.62/free);return need/2/Math.tan(cam.fov*Math.PI/360)};
 function mira(az,el,x,y,z,d){const a=az*Math.PI/180,e=el*Math.PI/180;
   cam.position.set(x+d*Math.sin(a)*Math.cos(e),y+d*Math.sin(e),z+d*Math.cos(a)*Math.cos(e));cam.lookAt(x,y,z);
   S.environmentRotation.y=a+LUCE;   // la luce segue l'osservatore: si gira il sax, non lo studio
@@ -1048,13 +1061,13 @@ const giro=v=>{const w=ss(v[5],10,22);return[v[0],v[1],v[2]+(CENTRO[0]-v[2])*w,v
 function guarda(x,y,z,d,g){mira(g[0],g[1],0,0,0,d);         // luci secondo l'orientamento dello strumento
   const Q=verso(g[0],g[1]),perno=new T.Vector3(g[2],g[3],g[4]);
   cam.position.copy(mira.dir(AZ,EL).multiplyScalar(d).add(pv.set(x,y,z)).sub(perno).applyQuaternion(Q.clone().multiply(verso(AZ,EL).invert())).add(perno));cam.quaternion.copy(Q)}
-const dentro=(o,W)=>{const u=cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/W[5],a=AZ*Math.PI/180,dx=(o[0]+CENTRO[0]*o[3]-W[2])*Math.cos(a)-(o[2]-W[4])*Math.sin(a),x=cv.clientWidth/2-($('tuner').offsetWidth+20)/2+dx*u,m=9.5*o[3]*u;return x+m>0&&x-m<cv.clientWidth-$('tuner').offsetWidth-14};
+const dentro=(o,W)=>{const u=cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/W[5],a=AZ*Math.PI/180,dx=(o[0]+CENTRO[0]*o[3]-W[2])*Math.cos(a)-(o[2]-W[4])*Math.sin(a),x=cv.clientWidth/2-($('tuner').offsetWidth+20)/2+dx*u,m=9.5*o[3]*u;return x+m>0&&x-m<cv.clientWidth};
 function passata(t,W,l,g,ombre){const o=posto(t);if(!dentro(o,W))return;attiva(t);guarda((W[2]-o[0])/o[3],(W[3]-o[1])/o[3],(W[4]-o[2])/o[3],W[5]/o[3],g);luce(l);if(ombre)sol.shadow.needsUpdate=true;R.clearDepth();R.render(S,cam)}
 // da fermo si disegna solo il sax scelto; l'altro, in ombra, solo se allargando la vista entra nell'inquadratura
 function disegna(){
   const t=tipoSax,d=dietro(V,viewName,t),a=altroSax();mira(AZ,EL,V[2],V[3],V[4],d);faro([...CENTRO],-12.2,d);
   const o=posto(t),b=posto(a),p=[0,1,2].map(i=>(b[i]+CENTRO[i]*b[3]-o[i])/o[3]),[x]=schermo(...p),m=8*b[3]/o[3]*cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/d;
-  if(pv.z<1&&x+m>0&&x-m<$('tuner').offsetLeft){const W=vero(V,viewName,t);R.autoClear=false;R.clear();const nuove=++nOmbra%passoOmbra===1;ombraVecchia=!nuove;passata(a,W,OMBRA,DRITTO(),!soli[a].shadow.map);passata(t,W,1,giro(V),nuove)}
+  if(pv.z<1&&x+m>0&&x-m<cv.clientWidth){const W=vero(V,viewName,t);R.autoClear=false;R.clear();const nuove=++nOmbra%passoOmbra===1;ombraVecchia=!nuove;passata(a,W,OMBRA,DRITTO(),!soli[a].shadow.map);passata(t,W,1,giro(V),nuove)}
   else{guarda(V[2],V[3],V[4],d,giro(V));luce(1);ombraVecchia=++nOmbra%passoOmbra!==1;if(!ombraVecchia)sol.shadow.needsUpdate=true;R.autoClear=true;R.render(S,cam)}
 }
 mira.dir=(az,el)=>{const a=az*Math.PI/180,e=el*Math.PI/180;return new T.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e))};
@@ -1064,7 +1077,6 @@ const vero=(v,nome,t)=>{const o=posto(t);return[v[0],v[1],v[2]*o[3]+o[0],v[3]*o[
 function passaA(t){
   const subito=!passaA.pronto||FERMO;passaA.pronto=true;if(t===(viaggio?viaggio.a:tipoSax)){if(subito&&!viaggio){Object.assign(VIEWS,VISTE_SAX[t]);V=[...VIEWS.Intero];goalV=[...V];draw()}return}
   const da=viaggio?viaggio.ora:null,vecchio=tipoSax,metaTan=Math.tan(cam.fov*Math.PI/360);
-  if(!da)distanza=Math.max(26,free/2*Math.max(30,17.5/free)+15);
   const W0=da||vero(V,viewName,vecchio),G=viaggio?viaggio.giri:{[vecchio]:[vicinoA(V[0]),...giro(V).slice(1)],[t]:DRITTO()};W0[0]=AZ;W0[1]=EL;
   Object.assign(VIEWS,VISTE_SAX[t]);segui=true;one('views',seguiB);clearTimeout(attesa);viewName='Intero';spin=false;
   const fine=[...VIEWS.Intero];
@@ -1087,11 +1099,22 @@ let prova_dt=0;
 // il tenore si prepara subito dopo l'apertura, cosi' il primo passaggio non aspetta
 function scalda(){if(viaggio)return setTimeout(scalda,1500);const t=tipoSax,a=altroSax();attiva(a);guarda(0,0,0,130,DRITTO());luce(OMBRA);sol.shadow.needsUpdate=true;R.autoClear=true;R.render(S,cam);attiva(t);sol.shadow.needsUpdate=true;nOmbra=0;disegna();passaA.scaldato=true}
 let FERMO=false;try{FERMO=localStorage.getItem('saxMovimento')==='no'}catch(e){}let dirty=true,last=0;const draw=()=>{dirty=true};
-let free=1;
-function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;definizione(false);R.setSize(w,h,false);cam.aspect=w/h;const o=$('tuner').offsetWidth+20;free=(w-o)/h;cam.setViewOffset(w,h,o/2,0,w,h);draw()}
+let free=1,dondolo=0;
+/* ---------- composizione: sax grande a sinistra, accordatore in alto a destra, sopra la campana.
+   Sagoma vista di fronte, uguale per i due sax: da -5 a 5,5 in larghezza (il fusto finisce a 1,7), da -12,4 a 12,4 in altezza ---------- */
+function componi(w,h){
+  const L=$('tuner').offsetLeft,vb=$('views').getBoundingClientRect(),st=$('stage').getBoundingClientRect(),riga=vb.width>vb.height,basso=h-(riga?st.bottom-vb.top+10:22),tit=$('saxSeg').offsetLeft+$('saxSeg').offsetWidth+8,sotto=$('saxSeg').offsetTop+$('saxSeg').offsetHeight+6;
+  let u,x0;for(const alto of[22,sotto]){u=Math.min((basso-alto)/24.8,(L-12)/6.9,(w-14)/10.6);x0=Math.max(7,(L-10.5*u)/2);if(x0>tit)break}   // se il chiver finisce sotto il titolo, si parte piu' in basso
+  const s=-5+((w-$('tuner').offsetWidth-20)/2-x0)/u,y=-12.4+(basso-h/2)/u,a=22*Math.PI/180,nuova=[22,6,s*Math.cos(a),y,-s*Math.sin(a),h/u],asse=x0+5.83*u;
+  if(!viaggio)distanza=Math.max(26,(w-asse)/u+11,asse/u*GRANDE+10);      // l'altro sax resta fuori dall'inquadratura
+  const era=VISTE_SAX[tipoSax].Intero,li=!viaggio&&viewName==='Intero'&&goalV.slice(2).every((x,i)=>Math.abs(x-era[i+2])<.01);
+  VISTE_SAX.alto.Intero=nuova;VISTE_SAX.tenore.Intero=[...nuova];VIEWS.Intero=[...nuova];
+  if(li)for(let i=2;i<6;i++)V[i]=goalV[i]=nuova[i];
+}
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;definizione(false);R.setSize(w,h,false);cam.aspect=w/h;const o=$('tuner').offsetWidth+20;free=(w-o)/h;cam.setViewOffset(w,h,o/2,0,w,h);componi(w,h);draw()}
 function step(dt){let mv=false;if(viaggio){for(const i in goal)if(goal[i]!==state[i]){state[i]=Math.abs(goal[i]-state[i])<.001?goal[i]:state[i]+(goal[i]-state[i])*(1-Math.exp(-dt*14));pose(i)}return true}const k=1-Math.exp(-dt*14),kv=FERMO?1:1-Math.exp(-dt*(viewName==='nota'?3.6:5));
   for(const i in goal){const d=goal[i]-state[i];if(Math.abs(d)>.001){state[i]+=d*k;pose(i);mv=true}else if(d){state[i]=goal[i];pose(i);mv=true}}
-  if(spin){goalV[0]+=dt*9}
+  if(spin){dondolo+=dt;goalV[0]=22+17*Math.sin(dondolo*.45)}
   V.forEach((x,i)=>{const d=goalV[i]-x;if(Math.abs(d)>4e-3){V[i]+=d*kv;mv=true}});return mv}
 /* ---------- fluidita'. In movimento contano i fotogrammi, da fermo la nitidezza.
    sforzo: 0 = tutto pieno; piu' sale, piu' si alleggerisce cio' che si muove. Sui telefoni si parte gia' da 2.
@@ -1218,6 +1241,15 @@ try{build(...await Promise.all([unpack(),unpack('modelLeggero')]));reed();ligatu
   let f='mio';try{f=localStorage.getItem('saxFinitura')||f}catch(e){}if(!FIN[f])f='mio';
   ready=true;setFin(f,fb[f]);one('views',seguiB);window.Sax=api;dispatchEvent(new Event('saxpronto'));setTimeout(scalda,700);requestAnimationFrame(t=>{last=t;frame(t)})}
 catch(err){$('loading').textContent="Non riesco a mostrare il sax 3D in questo browser. L'accordatore funziona comunque.";console.error(err)}
+</script>
+<script>
+/* il pulsante in basso scende quanto basta per avere le note sotto il sax; da li' riporta su */
+(()=>{const b=document.getElementById("giu"),g=document.querySelector(".panel .wide"),su=()=>scrollY>40;let era=null;
+  const liscio=()=>{try{return localStorage.getItem("saxMovimento")==="no"?"auto":"smooth"}catch(e){return"smooth"}};
+  const segna=()=>{const s=su();if(s===era)return;era=s;b.classList.toggle("su",s);
+    document.getElementById("giuL").textContent=s?"Torna a tutto schermo":"Note, bordone e impostazioni";document.getElementById("giuC").textContent=s?"Torna su":"Altro"};
+  b.addEventListener("click",()=>scrollTo({top:su()?0:Math.max(60,g.getBoundingClientRect().bottom+scrollY+14-innerHeight),behavior:liscio()}));
+  addEventListener("scroll",segna,{passive:true});segna()})();
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),6000));   // la copia per l'uso senza rete parte quando il sax e' gia' in scena
