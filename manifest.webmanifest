@@ -1,7 +1,7 @@
 {
  "name": "Sax Tuner",
  "short_name": "Sax Tuner",
- "description": "Accordatore per sassofono contralto e tenore, con il sax in 3D.",
+ "description": "Accordatore per sax soprano, contralto, tenore e baritono, con il sax in 3D.",
  "lang": "it",
  "start_url": "./",
  "scope": "./",

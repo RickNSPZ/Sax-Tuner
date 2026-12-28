@@ -1,6 +1,6 @@
 # Sax Tuner
 
-Accordatore per sassofono contralto e tenore: ascolta il microfono, dice se la nota è calante o crescente, dà consigli e mostra la diteggiatura su un sax in 3D. Tutto avviene nel dispositivo: il suono non viene registrato né inviato.
+Accordatore per sax soprano, contralto, tenore e baritono: ascolta il microfono, dice se la nota è calante o crescente, dà consigli e mostra la diteggiatura su un sax in 3D. Tutto avviene nel dispositivo: il suono non viene registrato né inviato.
 
 ## Crediti
 
