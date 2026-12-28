@@ -1,0 +1,33 @@
+{
+ "name": "Sax Tuner",
+ "short_name": "Sax Tuner",
+ "description": "Accordatore per sassofono contralto e tenore, con il sax in 3D.",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a0908",
+ "theme_color": "#0a0908",
+ "categories": [
+  "music",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icona-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
