@@ -1038,7 +1038,8 @@ const sole2=sun.clone();sole2.shadow=sun.shadow.clone();sole2.shadow.camera=sun.
 const soli={alto:sun,tenore:sole2};let sol=sun,passoOmbra=3,nOmbra=0,ombraVecchia=false;sun.shadow.autoUpdate=sole2.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
 const attiva=t=>{setSax(t);sol=soli[t];sun.visible=t==='alto';sole2.visible=!sun.visible};
 const GRANDE=1.25;                                   // un tenore e' circa un quarto piu' grande di un contralto
-const dietro=(v,nome,t)=>{const H=v[5],need=nome==='Intero'?H:Math.max(H,H*.62/free);return need/2/Math.tan(cam.fov*Math.PI/360)};
+// v[5] = altezza inquadrata; v[6] = perno (1 asse dello strumento, 0 punto guardato). Tutti e due cambiano solo gradualmente
+const stretto=()=>Math.max(1,.62/free),largo=()=>viewName==='Intero'?1:stretto(),dietro=v=>v[5]/2/Math.tan(cam.fov*Math.PI/360),pernoV=()=>T.MathUtils.smoothstep(goalV[5]/largo(),10,22);
 function mira(az,el,x,y,z,d){const a=az*Math.PI/180,e=el*Math.PI/180;
   cam.position.set(x+d*Math.sin(a)*Math.cos(e),y+d*Math.sin(e),z+d*Math.cos(a)*Math.cos(e));cam.lookAt(x,y,z);
   S.environmentRotation.y=a+LUCE;   // la luce segue l'osservatore: si gira il sax, non lo studio
@@ -1057,7 +1058,7 @@ function faro(c,base,d,forza=1){
 const AZ=22,EL=6,DRITTO=()=>[AZ,EL,...CENTRO],verso=(az,el)=>new T.Quaternion().setFromEuler(new T.Euler(-el*Math.PI/180,az*Math.PI/180,0,'YXZ')),vicinoA=az=>AZ+((az-AZ)%360+540)%360-180;
 // W: camera nelle misure vere, sempre da AZ/EL. g: [azimut, elevazione, perno] = come e' girato lo strumento
 // perno: da lontano l'asse dello strumento, da vicino il punto che si sta guardando
-const giro=v=>{const w=ss(v[5],10,22);return[v[0],v[1],v[2]+(CENTRO[0]-v[2])*w,v[3],v[4]+(CENTRO[2]-v[4])*w]};
+const giro=v=>{const w=v[6]===undefined?1:v[6];return[v[0],v[1],v[2]+(CENTRO[0]-v[2])*w,v[3],v[4]+(CENTRO[2]-v[4])*w]};
 function guarda(x,y,z,d,g){mira(g[0],g[1],0,0,0,d);         // luci secondo l'orientamento dello strumento
   const Q=verso(g[0],g[1]),perno=new T.Vector3(g[2],g[3],g[4]);
   cam.position.copy(mira.dir(AZ,EL).multiplyScalar(d).add(pv.set(x,y,z)).sub(perno).applyQuaternion(Q.clone().multiply(verso(AZ,EL).invert())).add(perno));cam.quaternion.copy(Q)}
@@ -1111,10 +1112,11 @@ function componi(w,h){
   VISTE_SAX.alto.Intero=nuova;VISTE_SAX.tenore.Intero=[...nuova];VIEWS.Intero=[...nuova];
   if(li)for(let i=2;i<6;i++)V[i]=goalV[i]=nuova[i];
 }
-function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;definizione(false);R.setSize(w,h,false);cam.aspect=w/h;const o=$('tuner').offsetWidth+20;free=(w-o)/h;cam.setViewOffset(w,h,o/2,0,w,h);componi(w,h);draw()}
+function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;definizione(false);R.setSize(w,h,false);cam.aspect=w/h;const o=$('tuner').offsetWidth+20;{const f0=largo();free=(w-o)/h;const q=largo()/f0;if(!viaggio&&q!==1){V[5]*=q;goalV[5]*=q}}cam.setViewOffset(w,h,o/2,0,w,h);componi(w,h);draw()}
 function step(dt){let mv=false;if(viaggio){for(const i in goal)if(goal[i]!==state[i]){state[i]=Math.abs(goal[i]-state[i])<.001?goal[i]:state[i]+(goal[i]-state[i])*(1-Math.exp(-dt*14));pose(i)}return true}const k=1-Math.exp(-dt*14),kv=FERMO?1:1-Math.exp(-dt*(viewName==='nota'?3.6:5));
   for(const i in goal){const d=goal[i]-state[i];if(Math.abs(d)>.001){state[i]+=d*k;pose(i);mv=true}else if(d){state[i]=goal[i];pose(i);mv=true}}
   if(spin){dondolo+=dt;goalV[0]=22+17*Math.sin(dondolo*.45)}
+  goalV[6]=pernoV();if(V[6]===undefined)V[6]=goalV[6];
   V.forEach((x,i)=>{const d=goalV[i]-x;if(Math.abs(d)>4e-3){V[i]+=d*kv;mv=true}});return mv}
 /* ---------- fluidita'. In movimento contano i fotogrammi, da fermo la nitidezza.
    sforzo: 0 = tutto pieno; piu' sale, piu' si alleggerisce cio' che si muove. Sui telefoni si parte gia' da 2.
@@ -1149,11 +1151,13 @@ function inquadra(){
   const on=k=>touch[k].userData.on,palmo=on('pD');
   const q=palmo?p.filter(a=>a[1]>2):p,lo=[0,1,2].map(i=>Math.min(...q.map(a=>a[i]))),hi=[0,1,2].map(i=>Math.max(...q.map(a=>a[i]))),ampio=hi[1]-lo[1];
   const az=palmo?124:on('bbT')?2:on('gsT')?56:28-14*Math.min(1,ampio/11);
-  vai([az,8,(lo[0]+hi[0])/2*(ampio>5?.5:1),(lo[1]+hi[1])/2,(lo[2]+hi[2])/2,Math.min(24,5.1+ampio*1.3+(palmo?1.4:0))],'nota');
+  let H=Math.min(24,5.1+ampio*1.3+(palmo?1.4:0));
+  if(palmo)H*=stretto();else{const r=az*Math.PI/180,o=q.map(a=>a[0]*Math.cos(r)-a[2]*Math.sin(r));H=Math.max(H,(Math.max(...o)-Math.min(...o)+3.8)/free);if(H>VIEWS.Intero[5]*.88){vai([...VIEWS.Intero],'Intero');return}}
+  vai([az,8,(lo[0]+hi[0])/2*(ampio>5?.5:1),(lo[1]+hi[1])/2,(lo[2]+hi[2])/2,H/stretto()],'nota');
 }
-const vai=(g,nome)=>{viewName=nome;g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
+const vai=(g,nome)=>{viewName=nome;g[5]*=largo();g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
 const segna=()=>{clearTimeout(attesa);if(segui)attesa=setTimeout(inquadra,cur===null?2500:160)};   // aspetta che la nota sia stabile; nel silenzio torna intero
-const turn=k=>{segui=false;clearTimeout(attesa);viewName=k;const g=[...VIEWS[k]];g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
+const turn=k=>{segui=false;clearTimeout(attesa);viewName=k;const g=[...VIEWS[k]];g[5]*=largo();g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
 const seguiB=btn('views','Segui la nota',b=>{segui=true;inquadra();one('views',b)});
 const vb={};for(const k in VIEWS)vb[k]=btn('views',k,b=>{turn(k);one('views',b)});
 const setFin=(k,b)=>{fin=k;const E=ENVS[FIN[k].e||'studio'];S.environment=E.map;S.environmentIntensity=E.i;for(const w of['body','keys']){const f=FIN[k][w];for(const m of w==='keys'?[mats.keys,...Object.values(touch).filter(m=>!m.userData.perla)]:[mats.body]){m.color.set(f.c);m.roughness=f.r;m.clearcoat=f.l;m.userData.pat.value=f.p||0;m.userData.mb.value=f.mb||0;}}if(ready)show();try{localStorage.setItem('saxFinitura',k)}catch(e){}one('fins',b);draw()};
@@ -1167,7 +1171,7 @@ cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;c
   if(pt.size===1){goalV[0]-=dx*.45;goalV[1]=Math.max(-80,Math.min(80,goalV[1]+dy*.35))}
   else{const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;goalV[3]=Math.max(-12,Math.min(12,goalV[3]+dy*.5*goalV[5]/cv.clientHeight))}});
 const up=e=>{pt.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-const zoom=f=>{goalV[5]=Math.max(3.5,Math.min(40,goalV[5]*f))};
+const zoom=f=>{goalV[5]=Math.max(3.5*largo(),Math.min(40*largo(),goalV[5]*f))};
 cv.addEventListener('wheel',e=>{e.preventDefault();spin=false;zoom(Math.exp(e.deltaY*.0011))},{passive:false});
 new ResizeObserver(size).observe($('stage'));
 /* ---------- tenore: ricavato dal contralto. Il corpo e' lo stesso (in scala combacia); cambiano chiver e campana ---------- */
