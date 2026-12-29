@@ -666,7 +666,7 @@ function playWritten(writtenMidi, btn){
   if(micOn) stopMic();
   actx = actx || new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==="suspended") actx.resume();
-  if(osc){ try{osc.stop();}catch(e){} }
+  if(osc){ try{ gain.gain.cancelScheduledValues(actx.currentTime); gain.gain.setTargetAtTime(0,actx.currentTime,.014); osc.stop(actx.currentTime+.12); }catch(e){} }      // la nota di prima sfuma: tagliarla di netto faceva un «tac»
   const concertMidi = writtenMidi-ALTO_SHIFT, f = midiToFreq(concertMidi)*2**(Bordone.scarto(concertMidi)/1200);
   avviaSuono(concertMidi, f);
   document.querySelectorAll("#noteGrid button").forEach(b=>b.classList.remove("sel")); if(btn) btn.classList.add("sel");
@@ -859,7 +859,7 @@ showIdle();
 </script>
 <script type="text/plain" id="modelLeggero" data-src="dati/sax-leggero-2b030b90.bin"></script>
 <script type="text/plain" id="model" data-src="dati/sax-70662c43.bin"></script>
-<script type="text/plain" id="contralto" data-src="dati/contralto-608139a1.bin"></script>
+<script type="text/plain" id="contralto" data-src="dati/contralto-7f3432ca.bin"></script>
 <script type="text/plain" id="hdri" data-src="dati/luce-8002d9eb.bin"></script>
 <script type="importmap">{"imports":{"three":"./lib/three-sax-f14507a9.js"}}</script>
 <script type="module">

@@ -1,5 +1,5 @@
-/* copia nel dispositivo: l'app si apre anche senza rete. b478eb36ff cambia a ogni versione */
-const V='sax-tuner-b478eb36ff',FILES=["./", "manifest.webmanifest", "icona-192.png", "lib/three-sax-f14507a9.js", "dati/sax-70662c43.bin", "dati/sax-leggero-2b030b90.bin", "dati/luce-8002d9eb.bin", "dati/contralto-608139a1.bin"];
+/* copia nel dispositivo: l'app si apre anche senza rete. 2fc54c8727 cambia a ogni versione */
+const V='sax-tuner-2fc54c8727',FILES=["./", "manifest.webmanifest", "icona-192.png", "lib/three-sax-f14507a9.js", "dati/sax-70662c43.bin", "dati/sax-leggero-2b030b90.bin", "dati/luce-8002d9eb.bin", "dati/contralto-7f3432ca.bin"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(V);
   await Promise.all(FILES.map(async f=>{                       // i file con l'impronta nel nome non cambiano mai: si riusano quelli gia' scaricati
