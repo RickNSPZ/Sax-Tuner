@@ -618,7 +618,55 @@ $("micBtn").addEventListener("click", ()=> micOn ? stopMic() : startMic());
 
 /* --- reference tones --- */
 let osc=null, gain=null, selWritten=null;
+/* ============================================================
+   NOTE DI RIFERIMENTO: per il contralto suona un sax vero, registrato dall'autore (una nota lunga per semitono, dal Mi♭ reale in su),
+   per le altre taglie un suono sintetico. Il file si scarica solo quando serve e si apre una nota alla volta
+   ============================================================ */
+const SaxVero=(function(){
+  let pacco=null; const note={};
+  async function leggi(){
+    const e=$("contralto"); let b;
+    if(e.dataset.src){ const r=await fetch(e.dataset.src); if(!r.ok) throw new Error("contralto"); b=await r.arrayBuffer(); }
+    else{ const t=atob(e.textContent.trim()), u=new Uint8Array(t.length); for(let i=0;i<t.length;i++) u[i]=t.charCodeAt(i); e.textContent=""; b=u.buffer; }
+    const n=new DataView(b).getUint32(0,true), o={}; for(const [m,h,l,f,q,da,lung] of JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))) o[m]={m,h,l,f,q,b:b.slice(4+n+da,4+n+da+lung)};
+    return o;
+  }
+  // la parte tenuta si ripete: qui le si toglie ogni ondeggiamento di volume, altrimenti si sentirebbe pulsare
+  function liscia(d,sr,l,f){
+    const a=Math.round(l*sr), z=Math.min(d.length,Math.round(f*sr)), n=z-a, p=Math.round(.01*sr), k=Math.floor(n/p), e=[]; let me=0;
+    for(let i=0;i<k;i++){ let s=0; for(let j=0;j<p;j++){ const x=d[a+i*p+j]; s+=x*x; } e.push(s/p); }
+    const g=e.map((_,i)=>{ let s=0; for(let j=-2;j<=2;j++) s+=e[(i+j+k)%k]; return Math.sqrt(s/5); }); me=g.reduce((x,y)=>x+y,0)/k;
+    const G=i=>{ const x=i/n*k-.5, q=Math.floor(x), w=x-q; return me/(g[(q+k)%k]*(1-w)+g[(q+1+k)%k]*w); }, g0=G(0), r=Math.min(a,Math.round(.12*sr));
+    for(let i=0;i<n;i++) d[a+i]*=G(i); for(let i=0;i<r;i++) d[a-r+i]*=1+(g0-1)*i/r;
+    for(let i=z;i<d.length;i++) d[i]*=g0;
+  }
+  return {
+    prepara(){ return pacco || (pacco=leggi().catch(e=>{ pacco=null; throw e; })); },
+    async nota(m){                                  // m = suono reale. I due piu' gravi (Si♭ e Si scritti) si ricavano dal Do
+      const P=await this.prepara(), k=Math.max(51,Math.min(81,m)); if(note[k]) return note[k];
+      const o=P[k], buf=await new Promise((si,no)=>{ const p=actx.decodeAudioData(o.b.slice(0),si,no); if(p&&p.catch) p.catch(no); });
+      const d=buf.getChannelData(0), sr=buf.sampleRate, n=Math.min(d.length,Math.floor(sr*.45)); let mx=0,q=0; for(let i=0;i<n;i++) mx=Math.max(mx,Math.abs(d[i])); while(q<n&&Math.abs(d[q])<mx*.15) q++;
+      const z=q/sr-o.q, s=z>.015&&z<.08?z:0;        // alcuni browser lasciano il ritardo dell'mp3
+      const l=o.l+s, f=o.f+s; liscia(d,sr,l,f);
+      return note[k]={buf,da:Math.max(0,o.h+s-.06),l,f,hz:Math.round((o.f-o.l)*440*2**((k-69)/12))/(o.f-o.l)};       // altezza esatta: la parte ripetuta contiene un numero intero di oscillazioni
+    }
+  };
+})();
+let battuta=0;                                       // cambia a ogni nota toccata o fermata: una nota arrivata tardi non parte
+function avviaSuono(midi, f){
+  const io=++battuta, parte=(s,forza)=>{ gain=actx.createGain(); gain.gain.value=0; gain.gain.setTargetAtTime(forza,actx.currentTime,s.buffer?.006:.03); s.connect(gain).connect(actx.destination); osc=s; };
+  const sintetico=()=>{ const o=actx.createOscillator(); o.type=f<200?"sawtooth":"triangle"; o.frequency.value=f; parte(o,f<200?.13:.25); o.start(); };   // le note basse, sulle casse piccole, si sentono solo dagli armonici
+  osc=null; if(saxTipo!=="alto") return sintetico();
+  let tardi=false; const t=setTimeout(()=>{ tardi=true; if(io===battuta) sintetico(); },1500);
+  SaxVero.nota(midi).then(n=>{ clearTimeout(t); if(tardi||io!==battuta) return;
+    const s=actx.createBufferSource(); s.buffer=n.buf; s.loop=true; s.loopStart=n.l; s.loopEnd=n.f;
+    const ora=()=>selWritten===null?f:midiToFreq(selWritten-ALTO_SHIFT)*2**(Bordone.scarto(selWritten-ALTO_SHIFT)/1200);
+    s.playbackRate.value=ora()/n.hz; s.frequency={ set value(x){ s.playbackRate.value=x/n.hz; } }; parte(s,.5); s.start(0,n.da);
+  },()=>{ clearTimeout(t); if(!tardi&&io===battuta) sintetico(); });
+}
+$("giu").addEventListener("click",()=>{ if(saxTipo==="alto") SaxVero.prepara().catch(()=>{}); });      // chi apre le note le trova gia' pronte
 function stopTone(){
+  battuta++;
   if(osc){ try{ gain.gain.setTargetAtTime(0,actx.currentTime,0.03); osc.stop(actx.currentTime+0.15);}catch(e){} osc=null; }
   $("stopTone").classList.remove("on"); selWritten = null; document.querySelectorAll("#noteGrid button").forEach(b=>b.classList.remove("sel"));
   if(!micOn){ showIdle(); setFingering(null); }
@@ -629,10 +677,7 @@ function playWritten(writtenMidi, btn){
   if(actx.state==="suspended") actx.resume();
   if(osc){ try{osc.stop();}catch(e){} }
   const concertMidi = writtenMidi-ALTO_SHIFT, f = midiToFreq(concertMidi)*2**(Bordone.scarto(concertMidi)/1200);
-  osc = actx.createOscillator(); gain = actx.createGain();
-  osc.type = f<200 ? "sawtooth" : "triangle"; osc.frequency.value = f; const forza = f<200 ? .13 : .25;   // le note basse, sulle casse piccole, si sentono solo dagli armonici
-  gain.gain.value = 0; gain.gain.setTargetAtTime(forza, actx.currentTime, 0.03);
-  osc.connect(gain).connect(actx.destination); osc.start();
+  avviaSuono(concertMidi, f);
   document.querySelectorAll("#noteGrid button").forEach(b=>b.classList.remove("sel")); if(btn) btn.classList.add("sel");
   selWritten = writtenMidi; $("stopTone").classList.add("on");
   showReading(f);
@@ -748,7 +793,7 @@ function scegliSax(t, salva){
   document.querySelectorAll("#saxSeg button").forEach(b=>{ const s=b.dataset.s===t; b.classList.toggle("sel",s); b.setAttribute("aria-pressed",s); });
   $("saxTon").textContent=X.ton; $("footT").textContent=X.nota;
   $("cv").setAttribute("aria-label",`Sax ${X.nome.toLowerCase()} in 3D, trascina per ruotarlo`);
-  if(cambia){ if(osc) stopTone(); Riepilogo.azzera(); Coach.azzera(); storia.length=0; showIdle(); setFingering(null); buildGrid();
+  if(cambia){ if(selWritten!==null) stopTone(); Riepilogo.azzera(); Coach.azzera(); storia.length=0; showIdle(); setFingering(null); buildGrid();
     if(micOn){ taglio.frequency.value=X.taglio; ascolto=creaAscolto(actx.sampleRate, ()=>A4, X.ascolto); } }
   Bordone.accorda(); Bordone.mostra(); if(window.Sax) window.Sax.tipo(t);
   if(salva) try{ localStorage.setItem("saxTipo",t); }catch(e){}
@@ -823,6 +868,7 @@ showIdle();
 </script>
 <script type="text/plain" id="modelLeggero" data-src="dati/sax-leggero-2b030b90.bin"></script>
 <script type="text/plain" id="model" data-src="dati/sax-70662c43.bin"></script>
+<script type="text/plain" id="contralto" data-src="dati/contralto-3ba16a8d.bin"></script>
 <script type="text/plain" id="hdri" data-src="dati/luce-8002d9eb.bin"></script>
 <script type="importmap">{"imports":{"three":"./lib/three-sax-f14507a9.js"}}</script>
 <script type="module">
