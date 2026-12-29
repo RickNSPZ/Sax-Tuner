@@ -1446,7 +1446,14 @@ catch(err){$('loading').textContent="Non riesco a mostrare il sax 3D in questo b
   addEventListener("scroll",segna,{passive:true});segna()})();
 </script>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),6000));   // la copia per l'uso senza rete parte quando il sax e' gia' in scena
+/* copia per l'uso senza rete, e aggiornamento da solo: quando arriva una versione nuova la pagina si ricarica subito se non l'hai ancora toccata, altrimenti appena la metti da parte; mai mentre ascolta o suona */
+if('serviceWorker' in navigator)(()=>{const S=navigator.serviceWorker,gia=!!S.controller;let toccata=false,nuovaVersione=false;
+  const occupata=()=>['micBtn','bordVia','stopTone'].some(i=>document.getElementById(i).classList.contains('on'));
+  const prova=()=>{if(nuovaVersione&&!occupata()&&(!toccata||document.visibilityState==='hidden')){nuovaVersione=false;location.reload()}};
+  for(const t of ['pointerdown','keydown','wheel'])addEventListener(t,()=>{toccata=true},{passive:true,capture:true});
+  S.addEventListener('controllerchange',()=>{if(gia){nuovaVersione=true;prova()}});document.addEventListener('visibilitychange',prova);
+  addEventListener('load',()=>setTimeout(()=>S.register('sw.js').then(r=>{const cerca=()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})};if(gia)cerca();document.addEventListener('visibilitychange',cerca)}).catch(()=>{}),gia?300:6000));   // la prima volta parte quando il sax e' gia' in scena
+})();
 /* mentre il microfono ascolta, lo schermo resta acceso */
 (()=>{let w=null;const b=document.getElementById('micBtn'),f=async()=>{const on=b.classList.contains('on')&&document.visibilityState==='visible';try{if(on&&!w&&navigator.wakeLock){w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{w=null})}else if(!on&&w){await w.release();w=null}}catch(e){w=null}};new MutationObserver(f).observe(b,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',f)})();
 </script>
