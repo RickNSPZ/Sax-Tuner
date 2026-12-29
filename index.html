@@ -890,7 +890,8 @@ function toCreasedNormals(G,ang){
 /* corpo e chiavi hanno materiali distinti: c = colore del metallo, r = opacità, l = lacca lucida sopra, p = patina */
 const FIN={
   mio:{n:'Il mio sax',e:'stanza',body:{c:'#fadc9f',r:.07,l:.25,mb:1},keys:{c:'#fbe2ab',r:.06,l:.2,mb:1}},   // via di mezzo tra il misurato (#f8dbab / #f9e1b6) e la variante gialla (#fbdc93 / #fce29f)
-  vintage:{n:'Vintage slaccato',e:'stanza',body:{c:'#edca92',r:.15,l:0,p:1,mb:.9},keys:{c:'#f2d29e',r:.12,l:0,p:.75,mb:.9}}   // stesso ottone, senza lacca e ossidato
+  vintage:{n:'Vintage slaccato',e:'stanza',body:{c:'#edca92',r:.15,l:0,p:1,mb:.9},keys:{c:'#f2d29e',r:.12,l:0,p:.75,mb:.9}},   // stesso ottone, senza lacca e ossidato
+  argento:{n:'Argentato',e:'stanza',body:{c:'#fbfaf7',r:.1,l:0,mb:-.1},keys:{c:'#fdfcf9',r:.075,l:0,mb:-.05}}   // placcato argento lucido, corpo e chiavi, senza lacca
 };
 const BOCCA3={c:{value:new T.Vector3(3.79,-1.93,0)},n:{value:new T.Vector3(.5726,.8198,0)},r:{value:2}};
 function metal(){const m=new T.MeshPhysicalMaterial({vertexColors:true,metalness:1,side:T.DoubleSide,clearcoatRoughness:.06});m.userData.pat={value:0};m.userData.mb={value:0};
@@ -909,11 +910,12 @@ diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.455,.315),pt);roughnessFactor=mix(rough
 roughnessFactor+=(ns(vP*vec3(38.,5.,38.))-.5)*.07*uPat;}`)
     .replace('#include <aomap_fragment>',`float oc=vAo;float sv=saturate(dot(normal,normalize(vViewPosition)));
 float so=saturate(pow(sv+oc,exp2(-10.*material.roughness-1.))-1.+oc);so=mix(oc,so,.5);
-vec3 bounce=mix(pow(material.specularColor,vec3(.6))*vec3(1.,.9,.85)*.9,vec3(1.),so);
+vec3 bounce=mix(pow(material.specularColor,vec3(.6))*(uMb<0.?vec3(.93,.95,.97):vec3(1.,.9,.85)*.9),vec3(1.),so);
 reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=mix(.12,1.,so)*bounce;
 // rimbalzi multipli: dove arriva meno luce l'ottone si scalda e si scurisce
 float lm=smoothstep(.03,1.1,dot(reflectedLight.indirectSpecular,vec3(.33)));
-reflectedLight.indirectSpecular*=mix(vec3(1.),pow(material.specularColor,vec3(.85*(1.-lm)))*mix(.38,1.2,lm),uMb);
+if(uMb<0.){float gr=dot(reflectedLight.indirectSpecular,vec3(.3,.5,.2));reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(gr)*vec3(1.,1.,.985),.6)*mix(1.-uMb*2.2,1.,lm);}
+else reflectedLight.indirectSpecular*=mix(vec3(1.),pow(material.specularColor,vec3(.85*(1.-lm)))*mix(.38,1.2,lm),uMb);
 #ifdef USE_CLEARCOAT
 clearcoatSpecularIndirect*=mix(.05,1.,so);
 #endif
