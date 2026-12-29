@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sax Tuner</title>
-<link rel="modulepreload" href="lib/three-sax-f14507a9.js"><link rel="preload" as="fetch" crossorigin href="dati/sax-70662c43.bin"><link rel="preload" as="fetch" crossorigin href="dati/sax-leggero-2b030b90.bin"><link rel="preload" as="fetch" crossorigin href="dati/luce-8002d9eb.bin">
+<link rel="modulepreload" href="lib/three-sax-895c6011.js"><link rel="preload" as="fetch" crossorigin href="dati/sax-70662c43.bin"><link rel="preload" as="fetch" crossorigin href="dati/sax-leggero-2b030b90.bin"><link rel="preload" as="fetch" crossorigin href="dati/luce-8002d9eb.bin">
 <meta name="description" content="Accordatore per sax soprano, contralto, tenore e baritono, con il sax in 3D che mostra la diteggiatura.">
 <meta name="theme-color" content="#0a0908">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
@@ -861,9 +861,16 @@ showIdle();
 <script type="text/plain" id="model" data-src="dati/sax-70662c43.bin"></script>
 <script type="text/plain" id="contralto" data-src="dati/contralto-7f3432ca.bin"></script>
 <script type="text/plain" id="hdri" data-src="dati/luce-8002d9eb.bin"></script>
-<script type="importmap">{"imports":{"three":"./lib/three-sax-f14507a9.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three-sax-895c6011.js"}}</script>
 <script type="module">
 import * as T from 'three';
+const LAMPADA=(a,e)=>{const g=Math.PI/180;return new T.Vector3(Math.sin(a*g)*Math.cos(e*g),Math.sin(e*g),Math.cos(a*g)*Math.cos(e*g))},LUME=LAMPADA(-42,30);
+{const C=T.ShaderChunk,v=p=>`inverseTransformDirection(vec3(${p.toArray().map(x=>x.toFixed(4))}),viewMatrix)`;let c=C.envmap_physical_pars_fragment;const l=C.lights_fragment_begin;
+ c='float ombraLume=1.;\n'+c.replace('#ifdef USE_ENVMAP',`#ifdef USE_ENVMAP
+ vec3 lume(vec3 d,float largo){float f=smoothstep(-.42-largo,.42+largo,dot(d,${v(LUME)}));f=mix(.13,1.,f*mix(.22,1.,ombraLume));float c=max(dot(d,${v(LAMPADA(128,20))}),0.);c*=c;return vec3(f)+vec3(.92,.96,1.)*.45*c*c*c;}`)
+  .replace('return PI * envMapColor.rgb * envMapIntensity;','return PI * envMapColor.rgb * envMapIntensity * lume(worldNormal,.35);').replace('return envMapColor.rgb * envMapIntensity;','return envMapColor.rgb * envMapIntensity * lume(reflectVec,roughness*.5);');
+ const s=l.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*?\)) : 1\.0;/,'ombraLume=(directLight.visible&&receiveShadow)?$1:1.0;directLight.color*=ombraLume;ombraLume=mix(1.,ombraLume,smoothstep(.04,.32,dot(geometryNormal,directLight.direction)));');
+ if(c.split('lume(').length>3&&s!==l){C.envmap_physical_pars_fragment=c;C.lights_fragment_begin=s}}
 const META={"parts": [["body", "keys", 82570, 268560], ["loB", "keys", 2800, 14742], ["neck", "keys", 1749, 5088], ["body", "body", 77909, 404790], ["body", "ebo", 1430, 4764], ["f6P", "keys", 1647, 6636], ["bis", "keys", 1367, 6036], ["pD", "keys", 1057, 4800], ["chiver", "ebo", 15957, 84960], ["chiver", "cork", 4116, 21120], ["chiver", "body", 7408, 36864], ["bbT", "keys", 1408, 4926], ["loC", "keys", 2989, 14544], ["pF", "keys", 960, 4302], ["f6T", "touch", 1858, 10752], ["G", "keys", 3235, 15672], ["loBb", "keys", 2847, 13848], ["thumb", "keys", 462, 1242], ["B", "keys", 2515, 12876], ["bbP", "keys", 395, 1638], ["fF", "keys", 541, 1512], ["fsA", "keys", 5138, 27288], ["D", "keys", 2568, 13230], ["Gs", "keys", 2757, 14712], ["loC", "touch", 706, 3180], ["sE", "keys", 3438, 17592], ["chiver", "keys", 1676, 5454], ["E", "keys", 2712, 14580], ["Fs", "keys", 2739, 14580], ["F", "keys", 2724, 14580], ["csT", "keys", 788, 3036], ["B", "pearl", 2200, 12000], ["D", "pearl", 2235, 12000], ["A", "pearl", 2233, 12000], ["F", "pearl", 2211, 12000], ["E", "pearl", 2249, 12000], ["gsT", "keys", 1272, 4740], ["G", "pearl", 2219, 12000], ["sE", "touch", 1858, 10752], ["eb", "touch", 668, 2976], ["pE", "keys", 1138, 5856], ["f6T", "keys", 887, 3558], ["pip", "keys", 752, 2424], ["eb", "keys", 3253, 14778], ["C", "keys", 2710, 14148], ["loCs", "keys", 2351, 12450], ["A", "keys", 3406, 16980], ["bis", "pearl", 1964, 11040], ["loBb", "ebo", 328, 882], ["bbT", "touch", 1858, 10752], ["fF", "touch", 313, 882], ["pD", "touch", 331, 882], ["fsA", "pelle", 377, 840], ["f6P", "pelle", 325, 840], ["C", "pelle", 343, 840], ["loC", "pelle", 306, 840], ["D", "pelle", 262, 840], ["pD", "pelle", 427, 840], ["pE", "pelle", 419, 840], ["pF", "pelle", 416, 840], ["Fs", "pelle", 326, 840], ["E", "pelle", 405, 840], ["sE", "pelle", 388, 840], ["F", "pelle", 414, 840], ["B", "pelle", 361, 840], ["A", "pelle", 365, 840], ["bis", "pelle", 391, 840], ["Gs", "pelle", 336, 840], ["loCs", "pelle", 314, 840], ["loBb", "pelle", 281, 840], ["loB", "pelle", 280, 840], ["G", "pelle", 360, 840], ["loBb", "touch", 389, 1278], ["pE", "touch", 271, 762], ["G", "acciaio", 191, 720], ["loCs", "acciaio", 209, 720], ["B", "acciaio", 199, 720], ["sE", "acciaio", 229, 750], ["loBb", "acciaio", 180, 720], ["C", "acciaio", 192, 720], ["bis", "acciaio", 198, 720], ["Gs", "acciaio", 209, 774], ["A", "acciaio", 190, 720], ["loB", "acciaio", 186, 720], ["pF", "acciaio", 223, 720], ["pD", "acciaio", 211, 720], ["pE", "acciaio", 214, 720], ["D", "acciaio", 180, 720], ["E", "acciaio", 201, 720], ["f6P", "acciaio", 206, 720], ["eb", "acciaio", 184, 720], ["fsA", "acciaio", 213, 720], ["Fs", "acciaio", 203, 720], ["loC", "acciaio", 188, 720], ["F", "acciaio", 191, 720], ["pF", "touch", 195, 702], ["csT", "touch", 241, 552], ["loB", "touch", 229, 552], ["loB", "ebo", 136, 336], ["csT", "ebo", 138, 336]], "keys": {"C": {"o": [-0.5505, 0.3208, 0.9813], "a": [-0.0035, -0.99981, 0.0192], "open": 13.29}, "B": {"o": [-0.5505, 0.3208, 0.9813], "a": [-0.0035, -0.99981, 0.0192], "open": 13.71}, "bis": {"o": [-0.6353, -0.959, 1.1769], "a": [-0.00557, -0.99996, 0.00676], "open": 12.19}, "A": {"o": [-0.5505, 0.3208, 0.9813], "a": [-0.0035, -0.99981, 0.0192], "open": 13.39}, "G": {"o": [-0.7447, -3.5948, 0.9348], "a": [0.00047, -0.99992, 0.01302], "open": 11.29}, "Fs": {"o": [1.1693, -9.0349, 0.3883], "a": [-0.00881, 0.99972, 0.02195], "open": 11.88}, "F": {"o": [1.1693, -9.0349, 0.3883], "a": [-0.00881, 0.99972, 0.02195], "open": 11.65}, "E": {"o": [1.1693, -9.0349, 0.3883], "a": [-0.00881, 0.99972, 0.02195], "open": 11.24}, "D": {"o": [0.9636, -9.0347, 0.3562], "a": [0.01289, 0.99887, -0.04573], "open": 11.43}, "loC": {"o": [-1.2243, -10.3111, 1.1427], "a": [0.12479, -0.98946, 0.07348], "open": 7.2}, "loB": {"o": [1.0264, -7.3438, 0.6854], "a": [0.00646, -0.99996, -0.00616], "open": 7.49}, "loBb": {"o": [0.8683, -5.5838, 0.87], "a": [0.0, -1.0, 0.0], "open": 7.01}, "loCs": {"o": [1.3061, -9.6149, 0.693], "a": [0.0, -1.0, 0.0], "open": 11.63}, "eb": {"o": [-1.3474, -10.3111, 0.9593], "a": [-0.15405, 0.98415, -0.0878], "open": 8.67}, "Gs": {"o": [-0.6549, -3.5969, 0.7787], "a": [0.0034, -0.99982, 0.01845], "open": 12.98}, "sE": {"o": [-0.9497, -2.5784, 0.7086], "a": [-0.00869, -0.99994, 0.00712], "open": 13.13}, "fsA": {"o": [-1.8242, -7.0485, 0.537], "a": [0.04886, 0.99869, 0.01546], "open": 8.79}, "f6P": {"o": [-1.0952, -2.5767, 0.8421], "a": [-0.0075, -0.99994, 0.00797], "open": 8.91}}};
 const $=i=>document.getElementById(i);
 /* ---------- modello compresso ---------- */
@@ -1140,7 +1147,7 @@ function env(buf){
   const G=new T.PMREMGenerator(R),r=G.fromEquirectangular(t).texture;t.dispose();return r;
 }
 const datiLuce=unpack('hdri'),datiSax=Promise.all([unpack(),unpack('modelLeggero')]);ENVS.stanza={map:null,i:3.1};
-const sun=new T.DirectionalLight('#fff3df',.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:14,bottom:-14,near:1,far:70});sun.shadow.normalBias=.03;sun.shadow.bias=-.0006;S.add(sun,sun.target);
+const sun=new T.DirectionalLight('#fff3df',.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:14,bottom:-14,near:1,far:70});sun.shadow.normalBias=.07;sun.shadow.bias=-.0012;sun.shadow.radius=1.6;S.add(sun,sun.target);
 const cam=new T.PerspectiveCamera(26,1,.5,200);
 const VIEWS={Intero:[22,6,-1.2,0,0,30],'Mano sinistra':[28,8,.1,2.7,.3,9.5],Palmari:[128,8,.35,4.3,-.4,6.6],'Mano destra':[8,4,.2,-6.1,.4,11],'Note basse':[11,-6,1.1,-8.3,.5,8.8],Bocchino:[-47,-28,-4.95,11.34,-2.3,4.2]};
 const LUCE=-.3;let V=[...VIEWS.Intero],goalV=[...V],viewName='Intero',spin=!matchMedia('(prefers-reduced-motion:reduce)').matches;try{if(localStorage.getItem('saxMovimento')==='no')spin=false}catch(e){}
@@ -1161,7 +1168,7 @@ const stretto=()=>Math.max(1,.62/free),largo=()=>viewName==='Intero'?1:stretto()
 function mira(az,el,x,y,z,d){const a=az*Math.PI/180,e=el*Math.PI/180;
   cam.position.set(x+d*Math.sin(a)*Math.cos(e),y+d*Math.sin(e),z+d*Math.cos(a)*Math.cos(e));cam.lookAt(x,y,z);
   S.environmentRotation.y=a+LUCE;   // la luce segue l'osservatore: si gira il sax, non lo studio
-  sol.position.copy(cam.position).sub(new T.Vector3(x,y,z)).normalize().applyAxisAngle(new T.Vector3(0,1,0),-.75).add(new T.Vector3(0,.55,0)).multiplyScalar(35);sol.position.y+=sol.userData.cy;sol.target.position.set(0,sol.userData.cy,0)}
+}
 const OMBRA=.12,ss=(x,a,b)=>T.MathUtils.smoothstep(x,a,b),pv=new T.Vector3();
 const luce=l=>{S.environmentIntensity=ENVS[FIN[fin].e||'studio'].i*l;sol.intensity=.7*l};
 // punto dello schermo (in pixel) di un punto nelle misure del sax con cui e' impostata la camera
@@ -1179,7 +1186,8 @@ const AZ=22,EL=6,DRITTO=t=>[AZ,EL,...MISURE[t].c],verso=(az,el)=>new T.Quaternio
 const giro=v=>{const w=v[6]===undefined?1:v[6];return[v[0],v[1],v[2]+(CENTRO[0]-v[2])*w,v[3],v[4]+(CENTRO[2]-v[4])*w]};
 function guarda(x,y,z,d,g){mira(g[0],g[1],0,0,0,d);         // luci secondo l'orientamento dello strumento
   const Q=verso(g[0],g[1]),perno=new T.Vector3(g[2],g[3],g[4]);
-  cam.position.copy(mira.dir(AZ,EL).multiplyScalar(d).add(pv.set(x,y,z)).sub(perno).applyQuaternion(Q.clone().multiply(verso(AZ,EL).invert())).add(perno));cam.quaternion.copy(Q)}
+  cam.position.copy(mira.dir(AZ,EL).multiplyScalar(d).add(pv.set(x,y,z)).sub(perno).applyQuaternion(Q.clone().multiply(verso(AZ,EL).invert())).add(perno));cam.quaternion.copy(Q);
+  sol.target.position.set(0,sol.userData.cy,0);sol.position.copy(LUME).applyQuaternion(Q).multiplyScalar(35);sol.position.y+=sol.userData.cy}      // la lampada e' ferma rispetto a chi guarda: a muoversi e' solo lo strumento
 const dentro=(t,W)=>{const o=posto(t),M=MISURE[t],u=cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/W[5],a=AZ*Math.PI/180,dx=(o[0]-W[2])*Math.cos(a)-(o[2]-W[4])*Math.sin(a),x=cv.clientWidth/2-($('tuner').offsetWidth+20)/2+dx*u;return x+(M.dx+3.5)*o[3]*u>0&&x+(M.sx-3.5)*o[3]*u<cv.clientWidth};
 function passata(t,W,l,g,ombre){const o=posto(t);if(!dentro(t,W))return false;attiva(t);guarda((W[2]-o[0])/o[3],(W[3]-o[1])/o[3],(W[4]-o[2])/o[3],W[5]/o[3],g);luce(l);if(ombre)sol.shadow.needsUpdate=true;R.clearDepth();R.render(S,cam);return true}
 // da fermo si disegna solo il sax scelto
@@ -1222,8 +1230,8 @@ function avanza(dt){
   const via=ss(u,0,.75),y=Math.max(0,(u-.1)/.9)**.75,apre=y*y*(3-2*y);
   q.giri={};for(const t in q.G0){const g=q.G0[t];q.giri[t]=t===q.a?g.map((x,i)=>i>1?x:x+([AZ,EL][i]-x)*apre):t===q.da?g.map((x,i)=>i===0?x-q.verso*34*via:i===1?x+(EL-x)*via:x):g}
   R.autoClear=false;R.clear();mira(...W);faro(punto,MISURE.alto.giu+.2,W[5],1-.15*Math.sin(Math.PI*p));
-  const passo=[4,5,6,9,99][sforzo];                               // l'ombra di chi arriva segue la rotazione, ma non a ogni fotogramma
-  for(const t of q.tutti){const arriva=t===q.a;passata(t,W,t===q.da?1-(1-OMBRA)*ss(p,.1,.75):arriva?OMBRA+(1-OMBRA)*ss(p,.25,.9)+.14*Math.sin(Math.PI*ss(u,.5,1)):OMBRA,q.giri[t]||DRITTO(t),!q.ombre[t]&&(arriva||!soli[t].shadow.map)||arriva&&u>.3&&q.n%passo===0)&&(q.ombre[t]=1)}
+  const passo=[2,3,3,4,6][sforzo];                                // le ombre seguono la rotazione dei due sax, a turno, non a ogni fotogramma
+  for(const t of q.tutti){const arriva=t===q.a;passata(t,W,t===q.da?1-(1-OMBRA)*ss(p,.1,.75):arriva?OMBRA+(1-OMBRA)*ss(p,.25,.9)+.14*Math.sin(Math.PI*ss(u,.5,1)):OMBRA,q.giri[t]||DRITTO(t),!q.ombre[t]&&(arriva||!soli[t].shadow.map)||arriva&&u>.22&&q.n%passo===0||t===q.da&&u<.6&&(q.n+1)%passo===0)&&(q.ombre[t]=1)}
   if(u>=1){viaggio=null;attiva(q.a);sol.shadow.needsUpdate=true;dirty=true;segna()}
 }
 let prova_dt=0;
@@ -1260,7 +1268,7 @@ function step(dt){let mv=false;if(viaggio){for(const i in goal)if(goal[i]!==stat
    Appena la scena si ferma si ridisegna una volta in piena definizione ---------- */
 let sforzo=matchMedia('(pointer:coarse)').matches?2:0,tempi=[],prima=false,fermo=0,nitido=false,inizio=performance.now();
 const PIENA=()=>Math.min(devicePixelRatio,2),MOTO=[2,1.6,1.35,1,.75];
-function definizione(moto){const p=PIENA(),x=moto?Math.min(p,MOTO[sforzo],viaggio?1.35:2):p;if(Math.abs(R.getPixelRatio()-x)>.01)R.setPixelRatio(x);passoOmbra=[3,3,3,4,5][sforzo]}
+function definizione(moto){const p=PIENA(),x=moto?Math.min(p,MOTO[sforzo],viaggio?1.35:2):p;if(Math.abs(R.getPixelRatio()-x)>.01)R.setPixelRatio(x);passoOmbra=[1,2,2,3,4][sforzo]}
 function misura(ms){
   if(ms>400||performance.now()-inizio<3000){tempi=[];return}        // l'apertura e le pause non contano
   tempi.push(ms);if(tempi.length<(viaggio?7:14))return;
