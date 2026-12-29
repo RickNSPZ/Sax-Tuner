@@ -608,6 +608,9 @@ async function startMic(){
     })[n] || "Il microfono non parte.") ; statusEl.textContent += " ("+n+")";
   }finally{ clearTimeout(attesa); provando=false; }
 }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible" || !micOn) return;
+  if(actx.state!=="running") actx.resume();
+  if(stream && stream.getAudioTracks().every(t=>t.readyState==="ended")){ stopMic(); statusEl.textContent="Il telefono ha spento il microfono. Premi «Avvia microfono» per riprendere."; } });
 function stopMic(){
   micOn=false; clearTimeout(rafId);
   if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null;
@@ -1561,6 +1564,10 @@ const api={tipo(t){passaA(t)},
     const ok=c!==null&&c<=(green?8:5);if(ok===green)return;green=ok;
     LIT=ok?'#35e07a':'#22b8ff';LITE=ok?'#12a04c':'#0a86d8';ringMat.color.set(LIT);show()}
 };
+cv.addEventListener('webglcontextrestored',async()=>{const E=ENVS.stanza;if(!E.map)return;E.map=env(await datiLuce);S.environment=E.map;
+  for(const k in soli){const s=soli[k].shadow;s.map=null;s.needsUpdate=true}if(viaggio)viaggio.ombre={};dirty=true;draw()});
+// se la memoria grafica non torna, si ricomincia dalla pagina (mai mentre il microfono ascolta)
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{if(document.visibilityState==='visible'&&R.getContext().isContextLost()&&!$('micBtn').classList.contains('on'))location.reload()},4000)});
 try{ENVS.stanza.map=env(await datiLuce);build(...await datiSax);reed();ligature();rim();guard();dettagli();lucidaInterno();for(const k in KEYS)pose(k);root.traverse(m=>{if(!m.isMesh||!m.castShadow)return;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<.34)m.castShadow=false});$('loading').remove();size();
   let f='mio';try{f=localStorage.getItem('saxFinitura')||f}catch(e){}if(!FIN[f])f='mio';
   ready=true;setFin(f,fb[f]);one('views',seguiB);if(R.extensions.has('KHR_parallel_shader_compile'))await R.compileAsync(S,cam);window.Sax=api;dispatchEvent(new Event('saxpronto'));setTimeout(scalda,1200);requestAnimationFrame(t=>{last=t;frame(t)})}
