@@ -172,6 +172,11 @@
     #stage.grande #tuner .row{align-items:flex-start;gap:2px;font-size:min(13px,3.5vw)}
     #stage.grande #dyn{display:none}#stage.grande #cons{font-size:min(2.1dvh,4.4vw);height:3.9em}#stage.grande #fing{justify-self:start;text-align:left}#stage.grande #micBtn{justify-self:end;margin:0;padding:8px 15px}
   }
+  /* il pulsante mentre ascolta: discreto, senza il rosso, che nell'accordatore vuol dire stonato */
+  #tuner #micBtn.on{display:inline-flex;align-items:center;gap:8px;background:rgba(242,232,216,.07);border-color:rgba(242,232,216,.24);color:var(--text)}
+  #micBtn .p{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(95,211,138,.18)}#micBtn.muto .p{background:var(--warn);box-shadow:0 0 0 3px rgba(240,179,74,.18)}
+  #micBtn .q{width:9px;height:9px;border-radius:2px;background:currentColor;opacity:.75;margin-left:2px}
+  #stage:not(.grande) #coach.vuoto{border-top-color:transparent;padding-top:0}#stage:not(.grande) .vuoto #dyn,#stage:not(.grande) .vuoto #dynTxt,#stage:not(.grande) .vuoto #prof{display:none}#stage:not(.grande) .vuoto #cons{min-height:44px}
 </style>
 </head>
 <body>
@@ -230,6 +235,8 @@
       <div class="seg" id="indSeg"></div>
       <div class="lbl">Finitura</div>
       <div id="fins"></div>
+      <div class="lbl">Microfono all'apertura</div>
+      <div class="seg" id="micSeg" role="group" aria-label="Microfono all'apertura"><button data-m="si">Parte da solo</button><button data-m="no">Con il pulsante</button></div>
       <div class="lbl">Animazioni</div>
       <div class="seg" id="movSeg" role="group" aria-label="Animazioni"><button data-m="si">Accese</button><button data-m="no">Spente</button></div>
     </div>
@@ -399,7 +406,7 @@ let needleCur = 0, needleTgt = 0, indNuovo = true, indT = 0;
 (function animNeedle(t=0){
   if(t && t-indT<11){ requestAnimationFrame(animNeedle); return; } indT=t;
   const d=needleTgt-needleCur; needleCur += Math.abs(d)<.02 ? d : d*0.18;
-  if(window.indPronto && (micOn || d || indNuovo)){ indNuovo=false; disIndicatore(needleCur); }
+  if(window.indPronto && (micOn && storia.length || d || indNuovo)){ indNuovo=false; disIndicatore(needleCur); }
   requestAnimationFrame(animNeedle);
 })();
 
@@ -484,7 +491,7 @@ const Coach = (function(){
   }
   return {
     azzera(){ dati=[]; vol=[]; win=[]; nota=null; fischi=[]; },
-    mostra(si){ G("coach").hidden=!si; G("status").hidden=si; if(!si){ win=[]; nota=null; } else { G("cons").textContent="Suona una nota lunga e ferma."; tipo=""; } },
+    mostra(si){ G("coach").hidden=!si; G("status").hidden=si; if(!si){ win=[]; nota=null; } else { G("cons").textContent="Suona una nota lunga e ferma."; G("cons").className=""; if(!dati.length) G("coach").classList.add("vuoto"); tipo=""; } },
     pausa(){ if(nota===null) return; nota=null; win=[]; G("dyn").classList.remove("on"); },
     fischio(now){                          // un consiglio diverso a ogni fischio ravvicinato; il primo dipende dal volume di prima
       fischi=fischi.filter(t=>now-t<60000); fischi.push(now);
@@ -506,7 +513,7 @@ const Coach = (function(){
       dati.push({m,c,v}); if(dati.length>2400) dati.shift();
       const dv = vol.length<30 ? 0 : media(win.slice(-6).map(d=>d.v))-mediana(vol);
       dvU=dv; tU=now;
-      G("dyn").classList.add("on"); G("dynDot").style.left=Math.max(4,Math.min(96,50+dv*3.2))+"%";
+      G("coach").classList.remove("vuoto"); G("dyn").classList.add("on"); G("dynDot").style.left=Math.max(4,Math.min(96,50+dv*3.2))+"%";
       G("dynTxt").textContent = vol.length<30 ? "ascolto il tuo volume" : dv>5 ? "più forte del tuo solito" : dv<-5 ? "più piano del tuo solito" : "volume normale";
       if(now-t0<800 || now-tCons<1400) return;
       const cs=win.map(d=>d.c), [k,t]=consiglio(mediana(cs), dev(cs), dv, m);
@@ -591,30 +598,33 @@ const Riepilogo = (function(){
 /* --- audio engine --- */
 let actx=null, analyser=null, stream=null, micOn=false, rafId=0, hist=[], lastGood=0;
 const buf = new Float32Array(4096);
-let ascolto=null;
+let ascolto=null, zitto=false, fondo=0;
 function loop(){
   if(!micOn) return;
   analyser.getFloatTimeDomainData(buf);
   const now = performance.now(), sr = actx.sampleRate;
+  let passo=20;
   if(Fischi.senti(buf, sr, now)) lastGood = now;                       // un fischio non e' una nota
   else{
     const r = ascolto(buf, now, Bordone.soloIo);
-    if(r.suona){
+    if(now-lastGood>3000 && r.nota===null && r.rms<fondo*1.7) passo=50; fondo = r.rms<fondo ? r.rms : fondo*.97+r.rms*.03;
+    if(r.suona){ zitto=false; Auto.suonata();
       const f = A4*2**((r.v-69)/12), g = f*2**(-Bordone.scarto(r.nota)/1200), st = Bordone.stato(r.nota, r.rms, now);   // g = altezza rispetto alla nota da cercare
       lastGood = now; showReading(f, r.nota, r.vivo); Coach.leggi(g, r.rms, now); Riepilogo.leggi(g, now);
       if(statusEl.textContent !== st) statusEl.textContent = st;
-    }else if(now-lastGood > 700){
+    }else if(now-lastGood > 700 && !zitto){ zitto=true;
       showIdle(); setFingering(null); Coach.pausa(); Riepilogo.pausa();
       if(statusEl.textContent !== "Suona una nota lunga e ferma.") statusEl.textContent = "Suona una nota lunga e ferma.";
     }
   }
-  rafId = setTimeout(loop, 20);   // non legato al disegno: anche se il 3D va piano, si continua ad ascoltare
+  if(zitto) Auto.controlla(now); if(!micOn) return;
+  rafId = setTimeout(loop, passo);   // non legato al disegno: anche se il 3D va piano, si continua ad ascoltare
 }
 let provando=false, taglio=null;
-async function startMic(){
+async function startMic(auto=false){
   if(provando) return; provando=true;
   const dice=t=>{ statusEl.textContent=t; }, t0=performance.now();
-  dice("Chiedo il permesso per il microfono…");
+  dice(auto?"Accendo il microfono…":"Chiedo il permesso per il microfono…");
   const attesa=setTimeout(()=>dice("Aspetto il permesso: guarda se è comparso un avviso e tocca «Consenti»."), 6000);
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
@@ -622,14 +632,15 @@ async function startMic(){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw {name:"NonDisponibile"};
     try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
     catch(e){ if(e.name!=="OverconstrainedError" && e.name!=="TypeError") throw e; stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+    if(auto && Auto.superato()){ stream.getTracks().forEach(t=>t.stop()); stream=null; return; }
     if(actx.state==="suspended") actx.resume();
     const src = actx.createMediaStreamSource(stream);
     analyser = actx.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0;
     taglio = actx.createBiquadFilter(); taglio.type = "highpass"; taglio.frequency.value = SAX[saxTipo].taglio;   // via ronzii e colpi sotto la nota piu' grave
     src.connect(taglio); taglio.connect(analyser); ascolto = creaAscolto(actx.sampleRate, ()=>A4, SAX[saxTipo].ascolto);
-    micOn = true; $("micBtn").textContent = "Ferma microfono"; $("micBtn").classList.add("on");
-    statusEl.textContent = "Sto ascoltando…"; stopTone(); Coach.mostra(true); loop();
-    setTimeout(()=>{ if(micOn && buf.every(x=>x===0)) $("cons").textContent = actx.state!=="running" ? "L'ascolto è in pausa: premi «Ferma microfono» e riavvialo." : "Il microfono è acceso ma non arriva nessun suono: controlla che non sia disattivato nel telefono."; }, 3000);
+    micOn = true; $("micBtn").innerHTML = `<span class="p"></span><span class="t">In ascolto</span><span class="q"></span>`; $("micBtn").setAttribute("aria-label","In ascolto: ferma il microfono"); $("micBtn").title="Ferma il microfono"; $("micBtn").classList.add("on");
+    statusEl.textContent = "Sto ascoltando…"; stopTone(); Coach.mostra(true); zitto=false; Auto.acceso(auto); loop();
+    setTimeout(()=>{ if(micOn && actx.state==="running" && buf.every(x=>x===0)) $("cons").textContent = "Il microfono è acceso ma non arriva nessun suono: controlla che non sia disattivato nel telefono."; }, 3000);
   }catch(err){
     const n=err&&err.name||"errore", subito=performance.now()-t0<400;
     dice(({
@@ -646,10 +657,10 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=
 function stopMic(){
   micOn=false; clearTimeout(rafId);
   if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null;
-  $("micBtn").textContent = "Avvia microfono"; $("micBtn").classList.remove("on");
+  $("micBtn").textContent = "Avvia microfono"; $("micBtn").removeAttribute("aria-label"); $("micBtn").title=""; $("micBtn").classList.remove("on","muto"); $("micBtn").removeAttribute("data-solo");
   Coach.mostra(false); Riepilogo.pausa(); statusEl.textContent = "Microfono fermo."; showIdle(); setFingering(null);
 }
-$("micBtn").addEventListener("click", ()=> micOn ? stopMic() : startMic());
+$("micBtn").addEventListener("click", ()=> { if(micOn){ if(Auto.appenaSveglio()) return; stopMic(); Auto.fermoDaTe(); } else startMic(); });
 
 /* --- reference tones --- */
 let osc=null, gain=null, selWritten=null;
@@ -697,10 +708,10 @@ function stopTone(){
   battuta++;
   if(osc){ try{ gain.gain.setTargetAtTime(0,actx.currentTime,0.03); osc.stop(actx.currentTime+0.15);}catch(e){} osc=null; }
   $("stopTone").classList.remove("on"); selWritten = null; document.querySelectorAll("#noteGrid button").forEach(b=>b.classList.remove("sel"));
-  if(!micOn){ showIdle(); setFingering(null); }
+  if(!micOn){ showIdle(); setFingering(null); Auto.finitoIlSuono(); }
 }
 function playWritten(writtenMidi, btn){
-  if(micOn) stopMic();
+  if(micOn){ stopMic(); Auto.suono(); }
   actx = actx || new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==="suspended") actx.resume();
   if(osc){ try{ gain.gain.cancelScheduledValues(actx.currentTime); gain.gain.setTargetAtTime(0,actx.currentTime,.014); osc.stop(actx.currentTime+.12); }catch(e){} }      // la nota di prima sfuma: tagliarla di netto faceva un «tac»
@@ -836,7 +847,7 @@ const INDICATORI = [["traccia","Traccia"],["anello","Anello"],["bolla","Bolla"],
 let indic="traccia", valore=null;            // valore in cent, null = nessun suono
 const storia=[];                             // [tempo, cent o null, nota] degli ultimi 8 secondi
 const COL = c=>{ c=Math.abs(c); return c<=5?"#5fd38a":c<=15?"#f0b34a":"#ec6a5a"; };
-function segnala(c, nota, vivo){ if(valore!==c) indNuovo=true; valore=c; needleTgt=c===null?0:Math.max(-50,Math.min(50,c)); if(micOn) storia.push([performance.now(),c===null?null:vivo,nota]); }
+function segnala(c, nota, vivo){ if(valore!==c) indNuovo=true; valore=c; needleTgt=c===null?0:Math.max(-50,Math.min(50,c)); if(micOn && (c!==null || storia.length&&storia[storia.length-1][1]!==null)) storia.push([performance.now(),c===null?null:vivo,nota]); }
 const luci=[];
 for(let i=-7;i<=7;i++){
   const r=document.createElementNS("http://www.w3.org/2000/svg","rect"), h=i===0?48:34;
@@ -888,6 +899,48 @@ for(const [k,n] of INDICATORI){ const b=document.createElement("button"); b.data
 
 window.indPronto=true;
 /* ============================================================
+   MICROFONO DA SOLO: dopo la prima volta l'app ascolta appena si apre.
+   Si spegne quando la metti da parte, mentre suona una nota di riferimento e dopo qualche minuto senza suonare; poi riprende da sola.
+   Non chiede mai il permesso di sua iniziativa: parte solo se il browser l'ha gia' dato.
+   ============================================================ */
+const Auto=(()=>{
+  const G=id=>document.getElementById(id),RIPOSO=5*60000;
+  const leggi=(d,k)=>{try{return d.getItem(k)}catch(e){return null}},scrivi=(d,k,v)=>{try{v===null?d.removeItem(k):d.setItem(k,v)}catch(e){}};
+  const L=(()=>{try{return localStorage}catch(e){return{getItem(){return null},setItem(){},removeItem(){}}}})(),Q=(()=>{try{return sessionStorage}catch(e){return L}})();
+  let vuole=leggi(L,"saxMicApertura")!=="no",fermato=leggi(Q,"saxMicFermo")==="si",ripresa=false,pausa=false,sicuro=false,tocco=0,sveglio=-1e9,att=0,solo=false;
+  const permesso=async()=>{try{return (await navigator.permissions.query({name:"microphone"})).state==="granted"}catch(e){return false}};
+  const puo=()=>!micOn&&!provando&&!osc&&!fermato&&document.visibilityState==="visible";
+  async function parti(){if(puo()&&(sicuro=await permesso())&&puo())return startMic(true)}
+  const traPoco=ms=>{clearTimeout(att);att=setTimeout(parti,ms)};
+  // con l'audio fermo non lavora nemmeno la scheda sonora
+  const silenzio=()=>setTimeout(()=>{if(!micOn&&!provando&&!osc&&!Bordone.attivo&&actx&&actx.state==="running")actx.suspend()},1500);
+  // alcuni browser vogliono un tocco prima di attivare l'audio: basta toccare lo schermo, ovunque
+  function stato(){const b=G("micBtn"),muto=micOn&&actx.state!=="running";b.classList.toggle("muto",muto);if(!micOn)return;b.querySelector(".t").textContent=muto?"In attesa":"In ascolto";
+    const c=G("cons"),t="Tocca lo schermo per iniziare ad ascoltare.",s="Suona una nota lunga e ferma.";if(muto)c.textContent=t;else if(c.textContent===t)c.textContent=s}
+  for(const t of ["pointerup","touchend","keydown"])addEventListener(t,e=>{tocco=performance.now();
+    if(micOn&&actx.state!=="running"){sveglio=tocco;actx.resume()}
+    else if(pausa&&!(e.target.closest&&e.target.closest("button,a,input"))){pausa=false;startMic(true)}},{passive:true,capture:true});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"){clearTimeout(att);if(micOn&&sicuro){ripresa=true;stopMic();G("status").textContent="Microfono in pausa.";silenzio()}}
+    else if(ripresa||(vuole&&leggi(L,"saxMic")==="si")){pausa=false;traPoco(150)}});
+  const seg=G("micSeg"),segna=()=>seg.querySelectorAll("button").forEach(b=>{const s=(b.dataset.m==="si")===vuole;b.classList.toggle("sel",s);b.setAttribute("aria-pressed",s)});segna();
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vuole=b.dataset.m==="si";scrivi(L,"saxMicApertura",vuole?"si":"no");segna()});
+  const apri=()=>{if(vuole&&leggi(L,"saxMic")==="si")traPoco(0)};
+  if(document.readyState==="complete")apri();else addEventListener("load",apri);
+  return{
+    get solo(){return solo},appenaSveglio:()=>performance.now()-sveglio<800,
+    acceso(auto){solo=auto;pausa=false;ripresa=false;tocco=performance.now();G("micBtn").toggleAttribute("data-solo",auto);actx.onstatechange=stato;setTimeout(()=>{if(micOn)stato()},600);
+      if(!auto){fermato=false;scrivi(Q,"saxMicFermo",null);scrivi(L,"saxMic","si");permesso().then(s=>{sicuro=s})}},
+    // si annulla se nel frattempo e' partito un suono o l'app e' stata messa da parte
+    superato:()=>!!osc||document.visibilityState!=="visible",
+    suonata(){if(solo){solo=false;G("micBtn").removeAttribute("data-solo")}},
+    fermoDaTe(){fermato=true;ripresa=pausa=false;clearTimeout(att);scrivi(Q,"saxMicFermo","si");silenzio()},
+    suono(){ripresa=true;clearTimeout(att)},                       // si spegne per far sentire una nota di riferimento
+    finitoIlSuono(){if(ripresa&&!micOn&&!osc)traPoco(700);else silenzio()},
+    controlla(ora){if(ora-Math.max(lastGood,tocco)<RIPOSO)return;stopMic();pausa=true;G("status").textContent="Microfono in pausa per risparmiare la batteria. Tocca il sax per riprendere.";silenzio()}
+  };
+})();
+/* ============================================================
    ACCORDATORE GRANDE: mentre si suona l'accordatore diventa il protagonista; dopo qualche secondo di silenzio torna al suo posto.
    La pagina passa subito alla disposizione nuova e ogni scritta scivola da dov'era a dove va (solo spostamenti e scale: nessun ricalcolo a ogni fotogramma).
    La camera del sax si muove con la stessa curva: vedi cambio in componi.js
@@ -930,7 +983,7 @@ const Grande=(()=>{
     via.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:130,fill:"forwards"}));setTimeout(()=>{via.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));if(on===si)cambia(si)},140)}
   let ultimo=0,da=0,acceso=false;
   setInterval(()=>{const ora=performance.now(),suona=micOn&&valore!==null;
-    if(micOn!==acceso){acceso=micOn;if(micOn){ultimo=ora+5000;vai(true)}else ultimo=Math.min(Math.max(ultimo,ora-SILENZIO+1800),ora)}   // appena acceso: tempo di imbracciare il sax
+    if(micOn!==acceso){acceso=micOn;if(micOn){ultimo=ora+5000;if(!Auto.solo)vai(true)}else ultimo=Math.min(Math.max(ultimo,ora-SILENZIO+1800),ora)}   // acceso a mano: tempo di imbracciare il sax
     if(suona){da=da||ora;ultimo=Math.max(ultimo,ora);if(!on&&ora-da>200)vai(true)}else da=0;
     if(on&&ora-ultimo>SILENZIO)vai(false)},100);
   return{get on(){return on}};
@@ -1337,7 +1390,7 @@ function scalda(){
 // un disegno fuori vista: carica le forme nella scheda grafica
 function mostraUnaVolta(a){const t=tipoSax;if(a===t)return;dettaglio(true);attiva(a);guarda(0,0,0,160,DRITTO(a));luce(OMBRA);sol.shadow.needsUpdate=true;R.autoClear=true;R.render(S,cam);attiva(t);sol.shadow.needsUpdate=true;nOmbra=0;disegna()}
 let FERMO=false;try{FERMO=localStorage.getItem('saxMovimento')==='no'}catch(e){}let dirty=true,last=0;const draw=()=>{dirty=true};
-let free=1,dondolo=0;
+let free=1,dondolo=0,inizioDondolo=0;
 /* ---------- composizione: sax grande a sinistra, accordatore in alto a destra, sopra la campana ---------- */
 /* lo spazio libero per il sax, in pixel: a sinistra dell'accordatore, oppure sotto, quando l'accordatore occupa tutta la larghezza (telefono, mentre si suona).
    AR = dove si inquadra adesso, AM = dove si vuole arrivare; alta = quanto si allarga l'inquadratura perche' il soggetto stia nell'altezza libera */
@@ -1363,7 +1416,7 @@ function size(anim=false){const w=$('stage').clientWidth,h=$('stage').clientHeig
   componi(w,h,anim);draw()}
 function step(dt){let mv=false,kc=0;if(cambio){cambio+=dt;kc=1-Math.exp(-dt*5*T.MathUtils.smoothstep(cambio,0,.34));for(const k in AR)AR[k]+=(AM[k]-AR[k])*kc;if(cambio>1.7){cambio=0;AR={...AM}}punta();mv=true}if(viaggio){for(const i in goal)if(goal[i]!==state[i]){state[i]=Math.abs(goal[i]-state[i])<.001?goal[i]:state[i]+(goal[i]-state[i])*(1-Math.exp(-dt*14));pose(i)}return true}const k=1-Math.exp(-dt*14),kv=FERMO?1:kc||1-Math.exp(-dt*(viewName==='nota'?3.6:5));
   for(const i in goal){const d=goal[i]-state[i];if(Math.abs(d)>.001){state[i]+=d*k;pose(i);mv=true}else if(d){state[i]=goal[i];pose(i);mv=true}}
-  if(spin){dondolo+=dt;goalV[0]=22+17*Math.sin(dondolo*.45)}
+  if(spin){dondolo+=dt;inizioDondolo=inizioDondolo||performance.now();const t=(performance.now()-inizioDondolo)/1000;goalV[0]=22+17*Math.sin(dondolo*.45)*(1-T.MathUtils.smoothstep(t,16,26));if(t>26)spin=false}
   goalV[6]=pernoV();if(V[6]===undefined)V[6]=goalV[6];
   V.forEach((x,i)=>{const d=goalV[i]-x;if(Math.abs(d)>4e-3){V[i]+=d*kv;mv=true}});return mv}
 /* ---------- fluidita'. In movimento contano i fotogrammi, da fermo la nitidezza.
@@ -1665,7 +1718,7 @@ const api={tipo(t){passaA(t)},occupato:()=>!!viaggio,grande(){size(!FERMO);if(se
 cv.addEventListener('webglcontextrestored',async()=>{const E=ENVS.stanza;if(!E.map)return;E.map=env(await datiLuce);S.environment=E.map;
   for(const k in soli){const s=soli[k].shadow;s.map=null;s.needsUpdate=true}if(viaggio)viaggio.ombre={};dirty=true;draw()});
 // se la memoria grafica non torna, si ricomincia dalla pagina (mai mentre il microfono ascolta)
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{if(document.visibilityState==='visible'&&R.getContext().isContextLost()&&!$('micBtn').classList.contains('on'))location.reload()},4000)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{if(document.visibilityState==='visible'&&R.getContext().isContextLost()&&(!$('micBtn').classList.contains('on')||$('micBtn').hasAttribute('data-solo')))location.reload()},4000)});
 try{ENVS.stanza.map=env(await datiLuce);build(...await datiSax);reed();ligature();rim();guard();dettagli();lucidaInterno();for(const k in KEYS)pose(k);root.traverse(m=>{if(!m.isMesh||!m.castShadow)return;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<.34)m.castShadow=false});$('loading').remove();size();
   let f='mio';try{f=localStorage.getItem('saxFinitura')||f}catch(e){}if(!FIN[f])f='mio';
   ready=true;setFin(f,fb[f]);one('views',seguiB);if(R.extensions.has('KHR_parallel_shader_compile'))await R.compileAsync(S,cam);window.Sax=api;dispatchEvent(new Event('saxpronto'));setTimeout(scalda,1200);requestAnimationFrame(t=>{last=t;frame(t)})}
@@ -1683,7 +1736,7 @@ catch(err){$('loading').textContent="Non riesco a mostrare il sax 3D in questo b
 <script>
 /* copia per l'uso senza rete, e aggiornamento da solo: quando arriva una versione nuova la pagina si ricarica subito se non l'hai ancora toccata, altrimenti appena la metti da parte; mai mentre ascolta o suona */
 if('serviceWorker' in navigator)(()=>{const S=navigator.serviceWorker,gia=!!S.controller;let toccata=false,nuovaVersione=false;
-  const occupata=()=>['micBtn','bordVia','stopTone'].some(i=>document.getElementById(i).classList.contains('on'));
+  const occupata=()=>['micBtn','bordVia','stopTone'].some(i=>{const b=document.getElementById(i);return b.classList.contains('on')&&!b.hasAttribute('data-solo')});
   const prova=()=>{if(nuovaVersione&&!occupata()&&(!toccata||document.visibilityState==='hidden')){nuovaVersione=false;location.reload()}};
   for(const t of ['pointerdown','keydown','wheel'])addEventListener(t,()=>{toccata=true},{passive:true,capture:true});
   S.addEventListener('controllerchange',()=>{if(gia){nuovaVersione=true;prova()}});document.addEventListener('visibilitychange',prova);
