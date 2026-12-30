@@ -221,7 +221,7 @@
         <small>Valori in cent. A sinistra cali, a destra cresci. <span class="ok">Verde</span> entro 5, <span class="warn">giallo</span> entro 15, <span class="bad">rosso</span> oltre.</small>
       </div>
     </section>
-    <div class="foot"><span id="footT">Il contralto suona una sesta maggiore sotto la nota scritta: il Fa♯ scritto è un La reale.</span> Trascina il sax per ruotarlo, rotella o pizzico per lo zoom. Le diteggiature vanno dal Si♭3 al Fa♯6 (scritte).<br>Modello 3D: <a href="https://sketchfab.com/3d-models/saxo-low-poly-56297e11e09c4d95a626b6fb657a242d">«Saxo Low Poly» di JanP23</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, modificato.</div>
+    <div class="foot"><span id="footT">Il contralto suona una sesta maggiore sotto la nota scritta: il Fa♯ scritto è un La reale.</span> Trascina il sax per ruotarlo, rotella o pizzico per lo zoom. Le diteggiature vanno dal Si♭3 al Fa♯6 (scritte).<br>Modello 3D: <a href="https://sketchfab.com/3d-models/saxo-low-poly-56297e11e09c4d95a626b6fb657a242d">«Saxo Low Poly» di JanP23</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, modificato. Suoni di soprano, tenore e baritono: <a href="https://github.com/sfzinstruments/MTG.SoloSax">MTG Solo Saxophones</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, modificati.</div>
   </div>
 </div>
 
@@ -622,35 +622,35 @@ $("micBtn").addEventListener("click", ()=> micOn ? stopMic() : startMic());
 /* --- reference tones --- */
 let osc=null, gain=null, selWritten=null;
 /* ============================================================
-   NOTE DI RIFERIMENTO: per il contralto suona un sax vero, registrato dall'autore (una nota lunga per semitono, dal Mi♭ reale in su),
-   per le altre taglie un suono sintetico. Il file si scarica solo quando serve e si apre una nota alla volta
+   NOTE DI RIFERIMENTO: sax veri, una nota lunga per semitono. Il contralto e' suonato dall'autore; soprano, tenore e baritono
+   vengono dalle registrazioni del Music Technology Group (CC BY 4.0). Ogni file si scarica solo quando serve e si apre una nota alla volta
    ============================================================ */
 const SaxVero=(function(){
-  let pacco=null; const note={};
-  async function leggi(){
-    const e=$("contralto"); let b;
-    if(e.dataset.src){ const r=await fetch(e.dataset.src); if(!r.ok) throw new Error("contralto"); b=await r.arrayBuffer(); }
+  const pacchi={}, note={}, NOME={soprano:"soprano",alto:"contralto",tenore:"tenore",baritono:"baritono"};
+  async function leggi(t){
+    const e=$(NOME[t]); let b;
+    if(e.dataset.src){ const r=await fetch(e.dataset.src); if(!r.ok) throw new Error(NOME[t]); b=await r.arrayBuffer(); }
     else{ const t=atob(e.textContent.trim()), u=new Uint8Array(t.length); for(let i=0;i<t.length;i++) u[i]=t.charCodeAt(i); e.textContent=""; b=u.buffer; }
     const n=new DataView(b).getUint32(0,true), o={}; for(const [m,h,l,f,q,da,lung] of JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))) o[m]={m,h,l,f,q,b:b.slice(4+n+da,4+n+da+lung)};
     return o;
   }
   return {
-    prepara(){ return pacco || (pacco=leggi().catch(e=>{ pacco=null; throw e; })); },
-    async nota(m){                                  // m = suono reale. I due piu' gravi (Si♭ e Si scritti) si ricavano dal Do
-      const P=await this.prepara(), k=Math.max(51,Math.min(81,m)); if(note[k]) return note[k];
+    prepara(t=saxTipo){ return pacchi[t] || (pacchi[t]=leggi(t).catch(e=>{ pacchi[t]=null; throw e; })); },
+    async nota(m, t=saxTipo){                       // m = suono reale. Nel contralto i due piu' gravi (Si♭ e Si scritti) si ricavano dal Do
+      const P=await this.prepara(t), ci=Object.keys(P).map(Number), k=Math.max(Math.min(...ci),Math.min(Math.max(...ci),m)), id=t+k; if(note[id]) return note[id];
       const o=P[k], buf=await new Promise((si,no)=>{ const p=actx.decodeAudioData(o.b.slice(0),si,no); if(p&&p.catch) p.catch(no); });
       const d=buf.getChannelData(0), sr=buf.sampleRate, n=Math.min(d.length,Math.floor(sr*.45)); let mx=0,q=0; for(let i=0;i<n;i++) mx=Math.max(mx,Math.abs(d[i])); while(q<n&&Math.abs(d[q])<mx*.15) q++;
       const z=q/sr-o.q, s=z>.015&&z<.08?z:0;        // alcuni browser lasciano il ritardo dell'mp3
       const l=o.l+s, f=o.f+s;
-      return note[k]={buf,da:Math.max(0,o.h+s-.06),l,f,hz:440*2**((k-69)/12)};       // la parte ripetuta e' gia' ferma: altezza e volume sono stati regolati preparando il file
+      return note[id]={buf,da:Math.max(0,o.h+s-.06),l,f,hz:440*2**((k-69)/12)};       // la parte ripetuta e' gia' ferma: altezza e volume sono stati regolati preparando il file
     }
   };
 })();
 let battuta=0;                                       // cambia a ogni nota toccata o fermata: una nota arrivata tardi non parte
 function avviaSuono(midi, f){
   const io=++battuta, parte=(s,forza)=>{ gain=actx.createGain(); gain.gain.value=0; gain.gain.setTargetAtTime(forza,actx.currentTime,s.buffer?.006:.03); s.connect(gain).connect(actx.destination); osc=s; };
-  const sintetico=()=>{ const o=actx.createOscillator(); o.type=f<200?"sawtooth":"triangle"; o.frequency.value=f; parte(o,f<200?.13:.25); o.start(); };   // le note basse, sulle casse piccole, si sentono solo dagli armonici
-  osc=null; if(saxTipo!=="alto") return sintetico();
+  const sintetico=()=>{ const o=actx.createOscillator(); o.setPeriodicWave(actx.createPeriodicWave(new Float32Array(10),Float32Array.of(0,1,.7,.5,.32,.2,.13,.08,.05,.03))); o.frequency.value=f; parte(o,.2); o.start(); };   // solo se il file dei suoni non arriva
+  osc=null;
   let tardi=false; const t=setTimeout(()=>{ tardi=true; if(io===battuta) sintetico(); },1500);
   SaxVero.nota(midi).then(n=>{ clearTimeout(t); if(tardi||io!==battuta) return;
     const s=actx.createBufferSource(); s.buffer=n.buf; s.loop=true; s.loopStart=n.l; s.loopEnd=n.f;
@@ -658,7 +658,7 @@ function avviaSuono(midi, f){
     s.playbackRate.value=ora()/n.hz; s.frequency={ set value(x){ s.playbackRate.value=x/n.hz; } }; parte(s,.75); s.start(0,n.da);
   },()=>{ clearTimeout(t); if(!tardi&&io===battuta) sintetico(); });
 }
-$("giu").addEventListener("click",()=>{ if(saxTipo==="alto") SaxVero.prepara().catch(()=>{}); });      // chi apre le note le trova gia' pronte
+$("giu").addEventListener("click",()=>{ SaxVero.prepara().catch(()=>{}); });      // chi apre le note le trova gia' pronte
 function stopTone(){
   battuta++;
   if(osc){ try{ gain.gain.setTargetAtTime(0,actx.currentTime,0.03); osc.stop(actx.currentTime+0.15);}catch(e){} osc=null; }
@@ -862,7 +862,10 @@ showIdle();
 </script>
 <script type="text/plain" id="modelLeggero" data-src="dati/sax-leggero-2b030b90.bin"></script>
 <script type="text/plain" id="model" data-src="dati/sax-70662c43.bin"></script>
+<script type="text/plain" id="soprano" data-src="dati/soprano-eee0e932.bin"></script>
 <script type="text/plain" id="contralto" data-src="dati/contralto-7f3432ca.bin"></script>
+<script type="text/plain" id="tenore" data-src="dati/tenore-97c23b68.bin"></script>
+<script type="text/plain" id="baritono" data-src="dati/baritono-869dd59b.bin"></script>
 <script type="text/plain" id="hdri" data-src="dati/luce-8002d9eb.bin"></script>
 <script type="importmap">{"imports":{"three":"./lib/three-sax-895c6011.js"}}</script>
 <script type="module">
