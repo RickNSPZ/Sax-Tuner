@@ -140,6 +140,38 @@
   @media (max-width:560px){#saxSeg{display:grid;grid-template-columns:1fr 1fr}#saxSeg button{padding:7px 9px}#tuner .primary{padding:7px 14px;font-size:13px}}
   @media (max-height:520px) and (min-width:561px){#tuner .primary{width:auto}#saxSeg button{padding:6px 9px;font-size:13px}}
   #tuner{border:0;border-radius:26px;background:rgba(10,8,7,.8);box-shadow:0 0 20px 14px rgba(10,8,7,.8);text-shadow:0 0 3px #000,0 1px 6px #000}#tuner .primary{text-shadow:none}#stage #ind #traccia{background:none}
+  /* ---------- accordatore grande, mentre si suona ---------- */
+  .note i{font-style:normal}.cents i,.cents u{font-style:normal;text-decoration:none}
+  #velo{display:none;position:absolute;pointer-events:none;transform-origin:0 0;border-radius:26px;background:currentColor;box-shadow:0 0 20px 14px currentColor;will-change:transform}
+  #stage.cambia #tuner{background:none!important;box-shadow:none!important;overflow:visible!important}
+  #stage h1,#saxSeg{transition:opacity .45s,visibility .45s}
+  #stage.grande #tuner{display:grid;overflow:visible;max-height:none;max-width:none;columns:auto;width:min(50%,680px);height:min(calc(100% - 84px),660px);padding:18px 26px 16px;gap:6px;justify-items:center;align-items:center;
+    grid-template:'n' auto 't' minmax(0,1fr) 'c' auto 'h' auto 'd' auto 'y' auto 'k' auto 'b' auto/minmax(0,1fr)}
+  #stage.grande #tuner>*{margin:0}
+  #stage.grande #ind,#stage.grande #coach{display:contents!important}#stage.grande #coach[hidden]{display:none!important}
+  #stage.grande #noteName{grid-area:n;font-size:min(24dvh,12.5vw,190px)!important;line-height:.95;min-height:0;white-space:nowrap}
+  #stage.grande #noteName i{font-size:.56em;vertical-align:.5em;margin-left:-.02em}#stage.grande #noteName small{font-size:.34em}#stage.grande #noteName i+small{margin-left:-.72em}
+  #stage.grande #ind .ind{grid-area:t;width:100%!important;height:100%!important;max-width:none!important;min-height:0;margin:0!important}
+  #stage.grande #cents{grid-area:c;font-size:min(5.6dvh,3.1vw,42px);line-height:1.2;min-height:1.2em}
+  #stage.grande #tuner .row{grid-area:h;font-size:14px}#stage.grande #fing{grid-area:d}
+  #stage.grande #dyn{grid-area:y;width:min(100%,420px)}#stage.grande #dynTxt,#stage.grande #prof{display:none}
+  #stage.grande #cons{grid-area:k;font-size:min(2.9dvh,1.52vw,20px);line-height:1.3;height:2.6em;min-height:0}
+  #stage.grande #micBtn{grid-area:b;margin-top:4px}#stage.grande #status{grid-area:k}
+  #stage.grande #alt{position:absolute;right:16px;top:calc(100% + 16px);z-index:2;background:rgba(17,15,12,.8)}
+  @media (min-width:561px) and (max-width:900px) and (min-height:521px){#stage.grande #cons{font-size:16px;height:5.2em}}
+  @media (max-width:560px),(min-width:561px) and (max-height:520px){#stage.grande h1,#stage.grande #saxSeg{opacity:0;visibility:hidden}#stage.grande #cents{line-height:1.12;min-height:2.24em;text-align:left;justify-self:start;align-self:end;white-space:nowrap}#stage.grande #cents i{display:none}#stage.grande #cents u{display:block}#stage.grande #tuner .row{justify-self:start;align-self:start;text-align:left;white-space:nowrap}#stage.grande #micBtn{white-space:nowrap}}
+  @media (min-width:561px) and (max-height:520px){
+    #stage.grande #tuner{width:58%;height:calc(100% - 66px);padding:8px 14px 6px;gap:2px 14px;grid-template:'n c' auto 'n h' auto 't t' minmax(0,1fr) 'k k' auto 'd b' auto/minmax(0,1.2fr) minmax(0,1fr)}
+    #stage.grande #noteName{font-size:min(25dvh,12vw)!important}#stage.grande #cents{font-size:min(7dvh,3.4vw)}#stage.grande #tuner .row{font-size:13px;gap:0 12px;justify-content:flex-start}
+    #stage.grande #dyn{display:none}#stage.grande #cons{font-size:min(3.8dvh,16px);height:2.6em}#stage.grande #fing{justify-self:start;text-align:left;font-size:12.5px;line-height:1.2}#stage.grande #micBtn{justify-self:end;margin:0;padding:6px 14px;font-size:13px}
+  }
+  @media (max-width:560px){
+    #stage.grande #tuner{left:0;right:0;top:0;width:auto;height:min(410px,max(46%,330px));border-radius:0;padding:12px 16px 4px;gap:2px 12px;background:rgba(10,8,7,.965);box-shadow:0 6px 18px 12px rgba(10,8,7,.965);
+      grid-template:'n c' auto 'n h' auto 't t' minmax(0,1fr) 'k k' auto 'd b' auto/minmax(0,1.3fr) minmax(0,1fr)}
+    #stage.grande #noteName{font-size:min(16dvh,30vw)!important}#stage.grande #cents{font-size:min(3.4dvh,6.1vw)}
+    #stage.grande #tuner .row{align-items:flex-start;gap:2px;font-size:min(13px,3.5vw)}
+    #stage.grande #dyn{display:none}#stage.grande #cons{font-size:min(2.1dvh,4.4vw);height:3.9em}#stage.grande #fing{justify-self:start;text-align:left}#stage.grande #micBtn{justify-self:end;margin:0;padding:8px 15px}
+  }
 </style>
 </head>
 <body>
@@ -371,7 +403,7 @@ let needleCur = 0, needleTgt = 0, indNuovo = true, indT = 0;
   requestAnimationFrame(animNeedle);
 })();
 
-function fmtNote(midi, reale){ return `${Bordone.nome(midi,reale)||(reale?realName(midi):midiName(midi))}<small>${midiOct(midi)}</small>`; }
+function fmtNote(midi, reale){ return `${(Bordone.nome(midi,reale)||(reale?realName(midi):midiName(midi))).replace(/[♯♭]/,'<i>$&</i>')}<small>${midiOct(midi)}</small>`; }
 
 const scrivi=(e,h)=>{ if(e.scritto!==h){ e.scritto=h; e.innerHTML=h; } }, tinge=(e,c)=>{ if(e.tinta!==c){ e.tinta=c; e.style.color=c; } };
 let ultN=null, ultT=0;
@@ -390,7 +422,7 @@ function showReading(f, nota, vivo){
   const abs = Math.abs(cents);
   const col = abs<=5 ? "var(--ok)" : abs<=15 ? "var(--warn)" : "var(--bad)";
   if(numeri){ tinge(noteEl,col); tinge(centsEl,col);
-  scrivi(centsEl, (Math.round(cents)>0?"+":"")+(Math.round(cents)||0)+" cent" + (abs<=5 ? " · intonato" : cents>0 ? " · troppo alto" : " · troppo basso")); }
+  scrivi(centsEl, (Math.round(cents)>0?"+":"")+(Math.round(cents)||0)+" cent" + (abs<=5 ? "<i> · </i><u>intonato</u>" : cents>0 ? "<i> · </i><u>troppo alto</u>" : "<i> · </i><u>troppo basso</u>")); }
   segnala(cents, writtenMidi, vivo===undefined ? cents : (vivo-nearest)*100-rif);
   setFingering(writtenMidi>=NOTA_MIN && writtenMidi<=90 ? writtenMidi : null);   // Si♭3 (La3 sul baritono) ... Fa♯6
   setIntonato(abs);
@@ -822,15 +854,15 @@ function disTraccia(){
   g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
   g.fillStyle="rgba(95,211,138,.2)"; g.fillRect(0,y(5),w,y(-5)-y(5));
   g.fillStyle="#5fd38a"; g.fillRect(0,h/2-.5,w,1);
-  g.fillStyle="#a8957b"; g.font="12px system-ui,sans-serif"; g.fillText("cresci",8,17); g.fillText("cali",8,h-8);
-  g.lineWidth=3; g.lineCap=g.lineJoin="round"; const x=s=>X-(t-s)/8000*X;
+  g.fillStyle="#a8957b"; const gr=h>140?15:12; g.font=gr+"px system-ui,sans-serif"; g.fillText("cresci",8,gr+5); g.fillText("cali",8,h-8);
+  g.lineWidth=gr/4; g.lineCap=g.lineJoin="round"; const x=s=>X-(t-s)/8000*X;
   let col=null;                                                    // un solo tratto per ogni pezzo dello stesso colore
   for(let i=1;i<storia.length;i++){ const a=storia[i-1], b=storia[i];
     if(a[1]===null||b[1]===null||a[2]!==b[2]||b[0]-a[0]>600){ if(col){ g.stroke(); col=null; } continue; }
     const k=COL(b[1]); if(k!==col){ if(col) g.stroke(); col=k; g.strokeStyle=k; g.beginPath(); g.moveTo(x(a[0]),y(a[1])); }
     g.lineTo(x(b[0]),y(b[1])); }
   if(col) g.stroke();
-  if(micOn && valore!==null){ g.fillStyle=COL(valore); g.beginPath(); g.arc(X,y(valore),6,0,7); g.fill(); }
+  if(micOn && valore!==null){ g.fillStyle=COL(valore); g.beginPath(); g.arc(X,y(valore),gr/2,0,7); g.fill(); }
 }
 function disIndicatore(c){                   // c = valore ammorbidito
   const zitto=valore===null, ok=!zitto&&Math.abs(valore)<=5, k=zitto?"#7a6650":COL(valore);
@@ -855,6 +887,54 @@ for(const [k,n] of INDICATORI){ const b=document.createElement("button"); b.data
 { let k="traccia"; try{ k=localStorage.getItem("saxIndicatore")||k; }catch(e){} scegliIndicatore(k); }
 
 window.indPronto=true;
+/* ============================================================
+   ACCORDATORE GRANDE: mentre si suona l'accordatore diventa il protagonista; dopo qualche secondo di silenzio torna al suo posto.
+   La pagina passa subito alla disposizione nuova e ogni scritta scivola da dov'era a dove va (solo spostamenti e scale: nessun ricalcolo a ogni fotogramma).
+   La camera del sax si muove con la stessa curva: vedi cambio in componi.js
+   ============================================================ */
+const Grande=(()=>{
+  const G=id=>document.getElementById(id),palco=G("stage"),SILENZIO=4300,DURATA=1300;   // al silenzio si aggiungono gli 0,7 s prima che la nota si spenga
+  const velo=document.createElement("div");velo.id="velo";G("tuner").before(velo);
+  // la stessa curva della camera: parte morbida, poi si posa piano
+  const curva=[];for(let i=0,s=0;i<=52;i++){const t=i/52*DURATA/1000;curva.push(1-Math.exp(-s));const r=x=>{x=Math.min(1,x/.34);return 5*x*x*(3-2*x)};s+=DURATA/52000*r(t+DURATA/104000)}
+  const fine=curva[52],PASSO="linear("+curva.map(x=>(x/fine).toFixed(4)).join(",")+")",moto=CSS.supports("transition-timing-function","linear(0,1)")?PASSO:"cubic-bezier(.3,.05,.15,1)";
+  const fermo=()=>{try{return localStorage.getItem("saxMovimento")==="no"}catch(e){return false}};
+  const righe=()=>["noteName","cents","fing","micBtn"].map(G).concat(document.querySelector("#tuner .row"));
+  const posto=e=>{const b=G("tuner"),r=document.createRange();r.selectNodeContents(e);let q=e.id==="micBtn"||!e.textContent.trim()?e.getBoundingClientRect():r.getBoundingClientRect();if(!q.width)q=e.getBoundingClientRect();
+    return{x:q.left+q.width/2,y:q.top+q.height/2,w:q.width,h:q.height,f:parseFloat(getComputedStyle(e).fontSize),si:!!e.getClientRects().length}};
+  const misura=()=>{const o=palco.getBoundingClientRect(),t=G("tuner").getBoundingClientRect(),I=[...document.querySelectorAll("#ind .ind")].find(e=>e.getClientRects().length),i=I&&I.getBoundingClientRect();
+    return{col:getComputedStyle(G("tuner")).backgroundColor,righe:new Map(righe().map(e=>[e,posto(e)])),I,i,t:{x:t.left-o.left,y:t.top-o.top,w:t.width,h:t.height}}};
+  let on=false,vivi=[],turno=0;
+  const anima=(e,k,o={})=>{const a=e.animate(k,{duration:DURATA,easing:moto,fill:"backwards",...o});vivi.push(a);return a};
+  function cambia(si){
+    const A=misura();vivi.forEach(a=>a.cancel());vivi=[];
+    palco.classList.toggle("grande",si);
+    if(window.Sax&&Sax.grande)Sax.grande();
+    if(fermo())return;
+    const B=misura();palco.classList.add("cambia");
+    for(const [e,a] of A.righe){const b=B.righe.get(e);if(!b.si)continue;if(!a.si){anima(e,[{opacity:0},{opacity:1}],{duration:500,delay:350,easing:"ease"});continue}
+      e.style.transformOrigin="0 0";const r=e.getBoundingClientRect(),s=a.f/b.f,ox=b.x-r.left,oy=b.y-r.top;           // il centro della scritta va dal posto vecchio al nuovo
+      anima(e,[{transform:`translate(${a.x-r.left-ox*s}px,${a.y-r.top-oy*s}px) scale(${s})`},{transform:"translate(0,0) scale(1)"}]);
+      if(A.i&&B.i&&(a.y-A.i.top-A.i.height/2)*(b.y-B.i.top-B.i.height/2)<0)anima(e,[{opacity:1},{opacity:0,offset:.16},{opacity:0,offset:.36},{opacity:1,offset:.7},{opacity:1}],{easing:"linear"})}      // le righe piccole attraversano la traccia da invisibili
+    if(A.i&&B.i){B.I.style.transformOrigin="0 0";anima(B.I,[{transform:`translate(${A.i.left-B.i.left}px,${A.i.top-B.i.top}px) scale(${A.i.width/B.i.width},${A.i.height/B.i.height})`},{transform:"translate(0,0) scale(1,1)"}])}
+    for(const id of ["cons","dyn","dynTxt","prof"]){const e=G(id);if(e.getClientRects().length)anima(e,[{opacity:0},{opacity:1}],{duration:650,delay:id==="cons"?250:500,easing:"ease"})}
+    // il velo scuro dietro le scritte
+    const a=A.t,b=B.t;Object.assign(velo.style,{left:b.x+"px",top:b.y+"px",width:b.w+"px",height:b.h+"px"});velo.style.color=B.col;velo.style.display="block";anima(velo,[{color:A.col},{color:B.col}],{easing:"ease"});
+    const f=anima(velo,[{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.w/b.w},${a.h/b.h})`},{transform:"translate(0,0) scale(1,1)"}]),mio=++turno;
+    f.onfinish=()=>{if(mio!==turno)return;palco.classList.remove("cambia");velo.style.display="none"};
+  }
+  // prima svaniscono le righe secondarie, poi parte il movimento
+  function vai(si){if(on===si)return;if(window.Sax&&Sax.occupato&&Sax.occupato())return;on=si;
+    const via=si&&!fermo()?["dynTxt","prof","dyn"].map(G).filter(e=>e.getClientRects().length):[];
+    if(!via.length)return cambia(si);
+    via.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:130,fill:"forwards"}));setTimeout(()=>{via.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));if(on===si)cambia(si)},140)}
+  let ultimo=0,da=0,acceso=false;
+  setInterval(()=>{const ora=performance.now(),suona=micOn&&valore!==null;
+    if(micOn!==acceso){acceso=micOn;if(micOn){ultimo=ora+5000;vai(true)}else ultimo=Math.min(Math.max(ultimo,ora-SILENZIO+1800),ora)}   // appena acceso: tempo di imbracciare il sax
+    if(suona){da=da||ora;ultimo=Math.max(ultimo,ora);if(!on&&ora-da>200)vai(true)}else da=0;
+    if(on&&ora-ultimo>SILENZIO)vai(false)},100);
+  return{get on(){return on}};
+})();
 { let t="alto"; try{ t=localStorage.getItem("saxTipo")||t; }catch(e){} scegliSax(t); }
 
 /* start */
@@ -1162,7 +1242,8 @@ const cam=new T.PerspectiveCamera(26,1,.5,200);
 const VIEWS={Intero:[22,6,-1.2,0,0,30],'Mano sinistra':[28,8,.1,2.7,.3,9.5],Palmari:[128,8,.35,4.3,-.4,6.6],'Mano destra':[8,4,.2,-6.1,.4,11],'Note basse':[11,-6,1.1,-8.3,.5,8.8],Bocchino:[-47,-28,-4.95,11.34,-2.3,4.2]};
 const LUCE=-.3;let V=[...VIEWS.Intero],goalV=[...V],viewName='Intero',spin=!matchMedia('(prefers-reduced-motion:reduce)').matches;try{if(localStorage.getItem('saxMovimento')==='no')spin=false}catch(e){}
 /* ---------- camera. V e' sempre nelle misure del sax attivo; per il passaggio si ragiona nelle misure vere ---------- */
-cam.near=1;cam.far=700;
+cam.near=1;cam.far=700;let notaE=false;   // Mi acuto con i palmari: si gira attorno ai tasti, non all'asse dello strumento
+
 /* misure di ogni sax, nelle sue unita': grandezza vera rispetto al contralto, sagoma vista di fronte (sinistra, bordo destro sopra la campana, destra, base, cima), centro attorno a cui gira */
 const ORDINE=['soprano','alto','tenore','baritono'],MISURE={
   soprano:{g:.667,sx:-2.9,fu:2.5,dx:2.5,giu:-22.5,su:15.4,c:[-.15,-3.5,0]},alto:{g:1,sx:-5,fu:1.7,dx:5.5,giu:-12.4,su:12.4,c:[.9,-.6,0]},
@@ -1174,7 +1255,7 @@ for(const t of ORDINE){let l=soli[t];if(!l){l=soli[t]=sun.clone();l.shadow=sun.s
 let sol=sun,passoOmbra=3,nOmbra=0,ombraVecchia=false;
 const attiva=t=>{setSax(t);sol=soli[t];CENTRO=MISURE[t].c;for(const k in soli)soli[k].visible=k===t};
 // v[5] = altezza inquadrata; v[6] = perno (1 asse dello strumento, 0 punto guardato). Tutti e due cambiano solo gradualmente
-const stretto=()=>Math.max(1,.62/free),largo=()=>viewName==='Intero'?1:stretto(),dietro=v=>v[5]/2/Math.tan(cam.fov*Math.PI/360),pernoV=()=>T.MathUtils.smoothstep(goalV[5]/largo(),10,22);
+const stretto=()=>Math.max(alta,.62/free),largo=()=>viewName==='Intero'?1:stretto(),dietro=v=>v[5]/2/Math.tan(cam.fov*Math.PI/360),pernoV=()=>viewName==='nota'&&notaE?0:T.MathUtils.smoothstep(goalV[5]/largo(),10,22);
 function mira(az,el,x,y,z,d){const a=az*Math.PI/180,e=el*Math.PI/180;
   cam.position.set(x+d*Math.sin(a)*Math.cos(e),y+d*Math.sin(e),z+d*Math.cos(a)*Math.cos(e));cam.lookAt(x,y,z);
   S.environmentRotation.y=a+LUCE;   // la luce segue l'osservatore: si gira il sax, non lo studio
@@ -1198,7 +1279,7 @@ function guarda(x,y,z,d,g){mira(g[0],g[1],0,0,0,d);         // luci secondo l'or
   const Q=verso(g[0],g[1]),perno=new T.Vector3(g[2],g[3],g[4]);
   cam.position.copy(mira.dir(AZ,EL).multiplyScalar(d).add(pv.set(x,y,z)).sub(perno).applyQuaternion(Q.clone().multiply(verso(AZ,EL).invert())).add(perno));cam.quaternion.copy(Q);
   sol.target.position.set(0,sol.userData.cy,0);sol.position.copy(LUME).applyQuaternion(Q).multiplyScalar(35);sol.position.y+=sol.userData.cy}      // la lampada e' ferma rispetto a chi guarda: a muoversi e' solo lo strumento
-const dentro=(t,W)=>{const o=posto(t),M=MISURE[t],u=cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/W[5],a=AZ*Math.PI/180,dx=(o[0]-W[2])*Math.cos(a)-(o[2]-W[4])*Math.sin(a),x=cv.clientWidth/2-($('tuner').offsetWidth+20)/2+dx*u;return x+(M.dx+3.5)*o[3]*u>0&&x+(M.sx-3.5)*o[3]*u<cv.clientWidth};
+const dentro=(t,W)=>{const o=posto(t),M=MISURE[t],u=cv.clientHeight/2/Math.tan(cam.fov*Math.PI/360)/W[5],a=AZ*Math.PI/180,dx=(o[0]-W[2])*Math.cos(a)-(o[2]-W[4])*Math.sin(a),x=AR.cx+dx*u;return x+(M.dx+3.5)*o[3]*u>0&&x+(M.sx-3.5)*o[3]*u<cv.clientWidth};
 function passata(t,W,l,g,ombre){const o=posto(t);if(!dentro(t,W))return false;attiva(t);guarda((W[2]-o[0])/o[3],(W[3]-o[1])/o[3],(W[4]-o[2])/o[3],W[5]/o[3],g);luce(l);if(ombre)sol.shadow.needsUpdate=true;R.clearDepth();R.render(S,cam);return true}
 // da fermo si disegna solo il sax scelto
 function disegna(){
@@ -1258,17 +1339,29 @@ function mostraUnaVolta(a){const t=tipoSax;if(a===t)return;dettaglio(true);attiv
 let FERMO=false;try{FERMO=localStorage.getItem('saxMovimento')==='no'}catch(e){}let dirty=true,last=0;const draw=()=>{dirty=true};
 let free=1,dondolo=0;
 /* ---------- composizione: sax grande a sinistra, accordatore in alto a destra, sopra la campana ---------- */
-function componi(w,h){
+/* lo spazio libero per il sax, in pixel: a sinistra dell'accordatore, oppure sotto, quando l'accordatore occupa tutta la larghezza (telefono, mentre si suona).
+   AR = dove si inquadra adesso, AM = dove si vuole arrivare; alta = quanto si allarga l'inquadratura perche' il soggetto stia nell'altezza libera */
+let AR=null,AM={cx:0,cy:0,aw:1,ah:1},alta=1,banda=false,cambio=0;
+function area(w,h){const T=$('tuner'),W=T.offsetWidth;banda=W>w*.8;
+  if(banda){const vb=$('views').getBoundingClientRect(),st=$('stage').getBoundingClientRect(),su=T.offsetTop+T.offsetHeight+20,giu=vb.top-st.top-6;AM={cx:w/2,cy:(su+giu)/2,aw:w,ah:Math.max(60,giu-su)}}
+  else{const vb=$('views').getBoundingClientRect(),x0=$('stage').classList.contains('grande')&&vb.height>vb.width&&w-W<560?vb.right-$('stage').getBoundingClientRect().left:0;AM={cx:(x0+w-W-20)/2,cy:h/2,aw:w-W-20-x0,ah:h}}   // tablet in verticale: si evitano anche i pulsanti a sinistra
+  free=AM.aw/h;alta=h/AM.ah}
+const punta=()=>{const w=cv.clientWidth,h=cv.clientHeight;cam.setViewOffset(w,h,w/2-AR.cx,h/2-AR.cy,w,h)};
+function componi(w,h,anim){
   const L=$('tuner').offsetLeft,vb=$('views').getBoundingClientRect(),st=$('stage').getBoundingClientRect(),riga=vb.width>vb.height,basso=h-(riga?st.bottom-vb.top+10:22),tit=$('saxSeg').offsetLeft+$('saxSeg').offsetWidth+8,sotto=$('saxSeg').offsetTop+$('saxSeg').offsetHeight+6;
   const era=VISTE_SAX[tipoSax].Intero,li=!viaggio&&viewName==='Intero'&&goalV.slice(2,6).every((x,i)=>Math.abs(x-era[i+2])<.01),a=22*Math.PI/180;
   for(const t in MISURE){const M=MISURE[t],lar=M.dx-M.sx;let u,x0;
-    for(const alto of[22,sotto]){u=Math.min((basso-alto)/(M.su-M.giu),(L-12)/(M.fu-M.sx+.2),(w-14)/(lar+.1));x0=Math.max(7,(L-lar*u)/2);if(x0>tit)break}   // se finisce sotto il titolo, si parte piu' in basso
-    const s=M.sx+((w-$('tuner').offsetWidth-20)/2-x0)/u,y=M.giu+(basso-h/2)/u;
+    if(banda){u=Math.min((AM.ah-14)/(M.su-M.giu),(w-24)/lar);x0=(w-lar*u)/2}
+    else for(const alto of[22,sotto]){u=Math.min((basso-alto)/(M.su-M.giu),(L-12)/(M.fu-M.sx+.2),(w-14)/(lar+.1));x0=Math.max(7,(L-lar*u)/2);if(x0>tit)break}   // se finisce sotto il titolo, si parte piu' in basso
+    const s=M.sx+(AM.cx-x0)/u,y=banda?(M.su+M.giu)/2:M.giu+(basso-AM.cy)/u;
     VISTE_SAX[t].Intero=[22,6,s*Math.cos(a),y,-s*Math.sin(a),h/u];inScena[t]={u,x:x0+(M.c[0]*Math.cos(a)-M.sx)*u}}
-  VIEWS.Intero=[...VISTE_SAX[tipoSax].Intero];if(li)for(let i=2;i<6;i++)V[i]=goalV[i]=VIEWS.Intero[i];
+  VIEWS.Intero=[...VISTE_SAX[tipoSax].Intero];if(li)for(let i=2;i<6;i++){goalV[i]=VIEWS.Intero[i];if(!anim)V[i]=goalV[i]}
 }
-function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;definizione(false);R.setSize(w,h,false);cam.aspect=w/h;const o=$('tuner').offsetWidth+20;{const f0=largo();free=(w-o)/h;const q=largo()/f0;if(!viaggio&&q!==1){V[5]*=q;goalV[5]*=q}}cam.setViewOffset(w,h,o/2,0,w,h);componi(w,h);draw()}
-function step(dt){let mv=false;if(viaggio){for(const i in goal)if(goal[i]!==state[i]){state[i]=Math.abs(goal[i]-state[i])<.001?goal[i]:state[i]+(goal[i]-state[i])*(1-Math.exp(-dt*14));pose(i)}return true}const k=1-Math.exp(-dt*14),kv=FERMO?1:1-Math.exp(-dt*(viewName==='nota'?3.6:5));
+function size(anim=false){const w=$('stage').clientWidth,h=$('stage').clientHeight,f0=largo();if(!anim){definizione(false);R.setSize(w,h,false);cam.aspect=w/h}
+  area(w,h);const q=largo()/f0;if(!viaggio&&q!==1){if(!anim)V[5]*=q;goalV[5]*=q}
+  if(anim&&AR)cambio=1e-6;else{cambio=0;AR={...AM};punta()}
+  componi(w,h,anim);draw()}
+function step(dt){let mv=false,kc=0;if(cambio){cambio+=dt;kc=1-Math.exp(-dt*5*T.MathUtils.smoothstep(cambio,0,.34));for(const k in AR)AR[k]+=(AM[k]-AR[k])*kc;if(cambio>1.7){cambio=0;AR={...AM}}punta();mv=true}if(viaggio){for(const i in goal)if(goal[i]!==state[i]){state[i]=Math.abs(goal[i]-state[i])<.001?goal[i]:state[i]+(goal[i]-state[i])*(1-Math.exp(-dt*14));pose(i)}return true}const k=1-Math.exp(-dt*14),kv=FERMO?1:kc||1-Math.exp(-dt*(viewName==='nota'?3.6:5));
   for(const i in goal){const d=goal[i]-state[i];if(Math.abs(d)>.001){state[i]+=d*k;pose(i);mv=true}else if(d){state[i]=goal[i];pose(i);mv=true}}
   if(spin){dondolo+=dt;goalV[0]=22+17*Math.sin(dondolo*.45)}
   goalV[6]=pernoV();if(V[6]===undefined)V[6]=goalV[6];
@@ -1304,15 +1397,15 @@ function inquadra(){
   const p=[];for(const k in halos)if(halos[k].visible)p.push(halos[k].position.toArray());
   for(const k in touch)if(touch[k].userData.on&&TP[k])p.push(puntoTasto(k));
   if(!p.length){vai([...VIEWS.Intero],'Intero');return}               // Do diesis: nessun tasto premuto, sax intero
-  const on=k=>touch[k].userData.on,palmo=on('pD');
+  const on=k=>touch[k].userData.on,palmo=on('pD')&&!on('sE'),dietroE=on('pD')&&on('sE');
   const bar=tipoSax==='baritono',q=palmo?p.filter(a=>a[1]>(bar?9:2)):p,lo=[0,1,2].map(i=>Math.min(...q.map(a=>a[i]))),hi=[0,1,2].map(i=>Math.max(...q.map(a=>a[i]))),ampio=hi[1]-lo[1];
-  const az=palmo?bar?172:124:on('bbT')?2:on('gsT')?bar?6:tipoSax==='soprano'?30:56:bar?16-10*Math.min(1,ampio/16):28-14*Math.min(1,ampio/11);
+  notaE=dietroE;const az=dietroE?180:palmo?bar?172:124:on('bbT')?2:on('gsT')?bar?6:tipoSax==='soprano'?30:56:bar?16-10*Math.min(1,ampio/16):28-14*Math.min(1,ampio/11);
   let H=Math.min(24,5.1+ampio*1.3+(palmo?1.4:0));
-  if(palmo)H*=stretto();else{const r=az*Math.PI/180,o=q.map(a=>a[0]*Math.cos(r)-a[2]*Math.sin(r));H=Math.max(H,(Math.max(...o)-Math.min(...o)+3.8)/free);if(H>VIEWS.Intero[5]*.88){vai([...VIEWS.Intero],'Intero');return}}
-  vai([az,8,(lo[0]+hi[0])/2*(ampio>5?.5:1),(lo[1]+hi[1])/2,(lo[2]+hi[2])/2,H/stretto()],'nota');
+  if(palmo&&!banda)H*=stretto();else{if(banda)H=(4.4+ampio*1.12)*alta;const r=az*Math.PI/180,o=q.map(a=>a[0]*Math.cos(r)-a[2]*Math.sin(r));H=Math.max(H,(Math.max(...o)-Math.min(...o)+3.8)/free);if(H>VIEWS.Intero[5]*.88){vai([...VIEWS.Intero],'Intero');return}}
+  vai([az,8,(lo[0]+hi[0])/2*(ampio>5&&!dietroE?.5:1),(lo[1]+hi[1])/2,(lo[2]+hi[2])/2,H/stretto()],'nota');
 }
 const vai=(g,nome)=>{viewName=nome;g[5]*=largo();g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
-const segna=()=>{clearTimeout(attesa);if(segui)attesa=setTimeout(inquadra,cur===null?2500:160)};   // aspetta che la nota sia stabile; nel silenzio torna intero
+const segna=()=>{clearTimeout(attesa);if(segui&&!(cur===null&&$('stage').classList.contains('grande')))attesa=setTimeout(inquadra,cur===null?2500:160)};   // aspetta che la nota sia stabile; nel silenzio torna intero
 const turn=k=>{segui=false;clearTimeout(attesa);viewName=k;const g=[...VIEWS[k]];g[5]=Math.min(g[5]*largo(),VIEWS.Intero[5]);g[0]+=360*Math.round((V[0]-g[0])/360);goalV=g;spin=false;draw()};
 const seguiB=btn('views','Segui la nota',b=>{segui=true;inquadra();one('views',b)});
 const vb={};for(const k in VIEWS)vb[k]=btn('views',k,b=>{turn(k);one('views',b)});
@@ -1329,7 +1422,7 @@ cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;c
 const up=e=>{pt.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const zoom=f=>{goalV[5]=Math.max(3.5*largo(),Math.min(40*largo(),goalV[5]*f))};
 cv.addEventListener('wheel',e=>{e.preventDefault();spin=false;zoom(Math.exp(e.deltaY*.0011))},{passive:false});
-new ResizeObserver(size).observe($('stage'));
+new ResizeObserver(()=>size()).observe($('stage'));
 /* ---------- la famiglia: tenore, soprano e baritono ricavati dal contralto ----------
    Chiver: la linea del contralto (A) viene riportata su una linea nuova. fine = punto della linea nuova dove comincia il sughero */
 const sm=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
@@ -1559,7 +1652,7 @@ const VISTE_SAX={alto:{...VIEWS},tenore:{...VIEWS,Bocchino:[-47,-22,-4.7,9.35,-2
   soprano:{...VIEWS,'Note basse':[30,-2,.2,-16,0,13],Bocchino:[-20,4,-.1,13.4,0,5.4]},
   baritono:{...VIEWS,'Mano sinistra':[14,6,.2,11,.3,10],Palmari:[172,8,.35,13,-.5,8],'Mano destra':[2,4,-.1,-1.6,.4,11],'Note basse':[-14,0,1.2,-3.4,.5,16],Bocchino:[-47,-22,-6,16.95,-3.8,4.8]}};
 for(const t in VISTE_SAX)VISTE_SAX[t].Intero=[...VIEWS.Intero];
-const api={tipo(t){passaA(t)},
+const api={tipo(t){passaA(t)},occupato:()=>!!viaggio,grande(){size(!FERMO);if(segui&&(cur!==null||!$('stage').classList.contains('grande')||viewName==='Intero'))inquadra()},
   note(m){   // m: nota scritta (MIDI) da 58 a 90, oppure null
     if(m===last0)return;last0=m;
     if(m===null){cur=null;show();segna();return}
