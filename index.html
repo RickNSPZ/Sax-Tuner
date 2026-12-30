@@ -651,14 +651,16 @@ function avviaSuono(midi, f){
   const io=++battuta, parte=(s,forza)=>{ gain=actx.createGain(); gain.gain.value=0; gain.gain.setTargetAtTime(forza,actx.currentTime,s.buffer?.006:.03); s.connect(gain).connect(actx.destination); osc=s; };
   const sintetico=()=>{ const o=actx.createOscillator(); o.setPeriodicWave(actx.createPeriodicWave(new Float32Array(10),Float32Array.of(0,1,.7,.5,.32,.2,.13,.08,.05,.03))); o.frequency.value=f; parte(o,.2); o.start(); };   // solo se il file dei suoni non arriva
   osc=null;
-  let tardi=false; const t=setTimeout(()=>{ tardi=true; if(io===battuta) sintetico(); },1500);
+  let tardi=false; const t=setTimeout(()=>{ tardi=true; if(io===battuta) sintetico(); },6000);
   SaxVero.nota(midi).then(n=>{ clearTimeout(t); if(tardi||io!==battuta) return;
     const s=actx.createBufferSource(); s.buffer=n.buf; s.loop=true; s.loopStart=n.l; s.loopEnd=n.f;
     const ora=()=>selWritten===null?f:midiToFreq(selWritten-ALTO_SHIFT)*2**(Bordone.scarto(selWritten-ALTO_SHIFT)/1200);
     s.playbackRate.value=ora()/n.hz; s.frequency={ set value(x){ s.playbackRate.value=x/n.hz; } }; parte(s,.75); s.start(0,n.da);
   },()=>{ clearTimeout(t); if(!tardi&&io===battuta) sintetico(); });
 }
-$("giu").addEventListener("click",()=>{ SaxVero.prepara().catch(()=>{}); });      // chi apre le note le trova gia' pronte
+const inAnticipo=()=>SaxVero.prepara().catch(()=>{});      // il file del sax scelto arriva prima di toccare una nota: qualche secondo dopo l'apertura, e a ogni cambio di sax
+$("giu").addEventListener("click",inAnticipo); $("saxSeg").addEventListener("click",()=>setTimeout(inAnticipo,600));
+addEventListener("load",()=>setTimeout(inAnticipo,5000));      // chi apre le note le trova gia' pronte
 function stopTone(){
   battuta++;
   if(osc){ try{ gain.gain.setTargetAtTime(0,actx.currentTime,0.03); osc.stop(actx.currentTime+0.15);}catch(e){} osc=null; }
